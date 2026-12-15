@@ -1,0 +1,3917 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whiskers &amp; Witchcraft: Jack, Mocha, and Loki's Accidental Hogwarts Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&amp;family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --stage-bg: #0f1117;
+      --bar-bg: rgba(18, 20, 28, 0.96);
+      --bottom-bar-bg: rgba(20, 22, 30, 0.98);
+      --bar-border: rgba(255, 255, 255, 0.09);
+      --text-ui: #f1f2f6;
+      --text-ui-muted: #9da3b2;
+
+      /* Collector's Midnight Navy & Gold Foil */
+      --navy-deep: #0b101c;
+      --navy-mid: #111726;
+      --navy-light: #1a243d;
+      --gold-foil: #e4c170;
+      --gold-bright: #f7dfa0;
+      --gold-dim: rgba(228, 193, 112, 0.45);
+
+      /* Warm Cream Parchment */
+      --parchment: #fbf7ef;
+      --parchment-warm: #f3ead9;
+      --ink: #231c15;
+      --ink-muted: #625548;
+      --crimson: #7c1d26;
+      --emerald: #1b7854;
+
+      /* Strict Book Proportions */
+      --page-w: 620px;
+      --page-h: 820px;
+      --spread-w: 1240px;
+
+      /* Silky-Smooth 3D Page Flip */
+      --flip-duration: 620ms;
+      --flip-ease: cubic-bezier(0.42, 0.04, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--stage-bg);
+      color: var(--text-ui);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* CSS Fullscreen fallback when native Fullscreen API is blocked in an iframe */
+    body.css-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Clean reader mode for exported shareable HTML files */
+    body.exported-book .editor-only {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL & RESPONSIVE TOP TOOLBAR
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 45%, #191d2a 0%, #0f1117 65%, #090a0f 100%);
+      position: relative;
+    }
+
+    .top-bar {
+      min-height: 52px;
+      background: var(--bar-bg);
+      border-bottom: 1px solid var(--bar-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      gap: 8px;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+    }
+
+    .top-left,
+    .top-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      color: var(--gold-bright);
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(228, 193, 112, 0.11);
+      border: 1px solid rgba(228, 193, 112, 0.3);
+      white-space: nowrap;
+    }
+
+    .ui-select {
+      background: #1f222d;
+      color: var(--text-ui);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+      max-width: 245px;
+    }
+
+    .ui-select:hover,
+    .ui-select:focus {
+      border-color: rgba(247, 223, 160, 0.55);
+    }
+
+    .ui-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #1f222d;
+      color: var(--text-ui);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+    }
+
+    .ui-btn:hover {
+      background: #2a2e3c;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .ui-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ui-btn.active {
+      background: rgba(228, 193, 112, 0.16);
+      border-color: rgba(247, 223, 160, 0.55);
+      color: var(--gold-bright);
+    }
+
+    .ui-btn.primary {
+      background: linear-gradient(135deg, #253463, #172142);
+      border-color: rgba(228, 193, 112, 0.52);
+      color: #fdf6e3;
+    }
+
+    .ui-btn.primary:hover {
+      background: linear-gradient(135deg, #2f427c, #1e2c57);
+      border-color: rgba(247, 223, 160, 0.8);
+    }
+
+    .ui-btn.accent-gold {
+      background: rgba(228, 193, 112, 0.14);
+      border-color: rgba(228, 193, 112, 0.45);
+      color: var(--gold-bright);
+    }
+
+    .ui-btn.accent-gold:hover {
+      background: rgba(228, 193, 112, 0.24);
+      border-color: var(--gold-bright);
+    }
+
+    .count-pill {
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    /* ==========================================================================
+       3. READING STAGE & STRICT FIXED-PROPORTION SCALING
+       ========================================================================== */
+    .stage-container {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 56px;
+      min-height: 0;
+    }
+
+    .stage-side-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      width: 42px;
+      height: 64px;
+      border-radius: 12px;
+      background: rgba(22, 24, 33, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease, opacity 0.2s ease;
+    }
+
+    .stage-side-nav:hover:not(:disabled) {
+      background: rgba(38, 43, 58, 0.96);
+      border-color: rgba(247, 223, 160, 0.55);
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .stage-side-nav:disabled {
+      opacity: 0.2;
+      cursor: default;
+    }
+
+    .stage-side-nav.prev { left: 10px; }
+    .stage-side-nav.next { right: 10px; }
+
+    .book-footprint {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: width 320ms ease, height 320ms ease;
+    }
+
+    #book-scale-wrapper {
+      position: relative;
+      transform-origin: center center;
+      perspective: 2400px;
+      perspective-origin: 50% 50%;
+      flex-shrink: 0;
+      transition: transform 220ms ease;
+    }
+
+    #book-scale-wrapper.no-scale-anim {
+      transition: none;
+    }
+
+    .book-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      border-radius: 6px;
+      box-shadow:
+        0 32px 72px rgba(0, 0, 0, 0.78),
+        0 10px 26px rgba(0, 0, 0, 0.52),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+      background: transparent;
+      transform-style: preserve-3d;
+    }
+
+    .book-body.closed-front {
+      border-radius: 4px 10px 10px 4px;
+      box-shadow:
+        5px 0 0 #efe7d8,
+        6px 0 0 #cbbda6,
+        10px 0 0 #e7decb,
+        11px 0 0 #bfb199,
+        15px 0 0 #dfd5c0,
+        0 32px 72px rgba(0, 0, 0, 0.84);
+    }
+
+    .book-body.closed-back {
+      border-radius: 10px 4px 4px 10px;
+      box-shadow:
+        -5px 0 0 #efe7d8,
+        -6px 0 0 #cbbda6,
+        -10px 0 0 #e7decb,
+        -11px 0 0 #bfb199,
+        -15px 0 0 #dfd5c0,
+        0 32px 72px rgba(0, 0, 0, 0.84);
+    }
+
+    .book-body.two-page::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 50px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 15;
+      background: linear-gradient(
+        to right,
+        rgba(24, 18, 12, 0) 0%,
+        rgba(24, 18, 12, 0.08) 32%,
+        rgba(16, 11, 7, 0.25) 49%,
+        rgba(255, 255, 255, 0.16) 50%,
+        rgba(16, 11, 7, 0.21) 51%,
+        rgba(24, 18, 12, 0.07) 68%,
+        rgba(24, 18, 12, 0) 100%
+      );
+    }
+
+    .book-body.no-spine::after {
+      opacity: 0;
+    }
+
+    /* ==========================================================================
+       4. INDIVIDUAL PAGE STYLING (STRICTLY 620x820)
+       ========================================================================== */
+    .page-slot {
+      width: var(--page-w);
+      height: var(--page-h);
+      background: var(--parchment);
+      color: var(--ink);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(ellipse at 20% 12%, rgba(255, 255, 255, 0.78) 0%, transparent 56%),
+        radial-gradient(ellipse at 85% 88%, rgba(214, 196, 165, 0.24) 0%, transparent 60%);
+    }
+
+    .page-slot.empty-slot {
+      background: transparent;
+      background-image: none;
+      box-shadow: none !important;
+      pointer-events: none;
+    }
+
+    .book-body.two-page .page-slot.left-page {
+      border-radius: 6px 0 0 6px;
+      box-shadow: inset -1px 0 0 rgba(70, 52, 34, 0.14);
+    }
+
+    .book-body.two-page .page-slot.right-page {
+      border-radius: 0 6px 6px 0;
+      box-shadow: inset 1px 0 0 rgba(70, 52, 34, 0.09);
+    }
+
+    .book-body.single-page .page-slot {
+      border-radius: 6px;
+    }
+
+    .page-inner {
+      width: 100%;
+      height: 100%;
+      padding: 32px 42px 24px 42px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .page-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .chapter-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      background: rgba(124, 29, 38, 0.08);
+      border: 1px solid rgba(124, 29, 38, 0.2);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .running-header {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #8b7c6b;
+    }
+
+    .chapter-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #231912;
+      margin-bottom: 14px;
+      line-height: 1.18;
+      letter-spacing: 0.01em;
+      flex-shrink: 0;
+    }
+
+    .part-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      color: #b48a34;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .part-divider::before,
+    .part-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(180, 138, 52, 0.45), transparent);
+    }
+
+    .page-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid rgba(92, 80, 68, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Crimson Text', Georgia, serif;
+      font-size: 13.5px;
+      color: #7c6d5d;
+      flex-shrink: 0;
+    }
+
+    .keepsake-stamp {
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: rgba(27, 120, 84, 0.1);
+      border: 1px solid rgba(27, 120, 84, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       5. COMFORTABLE YA SERIF TYPOGRAPHY
+       ========================================================================== */
+    .story-prose {
+      font-family: 'Crimson Text', Georgia, 'Palatino Linotype', serif;
+      font-size: 16.5px;
+      line-height: 1.5;
+      color: #241d16;
+      user-select: text;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(124, 29, 38, 0.25) transparent;
+    }
+
+    .story-prose.dense {
+      font-size: 15.3px;
+      line-height: 1.43;
+    }
+
+    .story-prose p {
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .story-prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    .story-prose .drop-cap::first-letter {
+      float: left;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 42px;
+      line-height: 0.84;
+      padding-right: 8px;
+      padding-top: 3px;
+      font-weight: 700;
+      color: var(--crimson);
+    }
+
+    .story-prose .sfx-line {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.1em;
+      color: var(--crimson);
+      text-align: center;
+      margin: 6px 0 8px 0;
+    }
+
+    /* ==========================================================================
+       6. ILLUSTRATED PLATE PAGE & ALWAYS-ACCESSIBLE CHANGE PICTURE BUTTON
+       ========================================================================== */
+    .plate-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      padding: 4px 0;
+    }
+
+    .plate-card {
+      width: 100%;
+      background: #fffdf8;
+      border: 1px solid #dfd3be;
+      border-radius: 12px;
+      padding: 13px;
+      box-shadow: 0 10px 26px rgba(35, 25, 16, 0.1);
+    }
+
+    .art-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(150deg, #161d34, #0d1222);
+      border: 2px solid #d7c7ac;
+    }
+
+    .art-frame.parchment-svg-bg {
+      background: radial-gradient(circle at 50% 42%, #fdfaf2 0%, #f3e8d2 100%);
+      border-color: #c9ae79;
+    }
+
+    .art-frame.drag-over,
+    .cover-stage.drag-over {
+      outline: 3px solid var(--gold-bright);
+      outline-offset: -3px;
+      box-shadow: 0 0 0 6px rgba(247, 223, 160, 0.28);
+    }
+
+    .art-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .art-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px;
+      cursor: pointer;
+      color: #f4e7cd;
+      background:
+        radial-gradient(circle at 22% 24%, rgba(228, 193, 112, 0.18), transparent 55%),
+        radial-gradient(circle at 78% 76%, rgba(27, 120, 84, 0.18), transparent 55%),
+        linear-gradient(160deg, #141c33 0%, #0d1221 100%);
+      transition: background 0.2s ease;
+    }
+
+    .art-placeholder:hover {
+      background:
+        radial-gradient(circle at 22% 24%, rgba(228, 193, 112, 0.28), transparent 55%),
+        linear-gradient(160deg, #1b2542 0%, #12182b 100%);
+    }
+
+    .art-placeholder .ph-icon {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    .art-placeholder .ph-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .art-placeholder .ph-sub {
+      font-size: 12px;
+      color: #cbd0dc;
+      max-width: 360px;
+      line-height: 1.45;
+    }
+
+    .plate-caption {
+      margin-top: 11px;
+      text-align: center;
+      font-family: 'Crimson Text', Georgia, serif;
+      font-style: italic;
+      font-size: 15.5px;
+      line-height: 1.38;
+      color: #4f4338;
+      padding: 0 6px;
+    }
+
+    .plate-hint-note {
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      color: #8a7a69;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(228, 193, 112, 0.12);
+      border: 1px solid rgba(200, 155, 60, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Always-accessible Change Picture button in top-right of every painting frame */
+    .art-change-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(11, 16, 28, 0.84);
+      color: var(--gold-bright);
+      border: 1px solid rgba(228, 193, 112, 0.55);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 12;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .art-change-btn:hover {
+      background: rgba(27, 39, 74, 0.96);
+      border-color: var(--gold-bright);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .finale-svg-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       7. CLICKABLE HOTSPOTS, SPARKLE PARTICLES & COMIC SPEECH BUBBLES
+       ========================================================================== */
+    .hotspot-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 236, 173, 0.95);
+      background: radial-gradient(circle, rgba(255, 216, 117, 0.95) 0%, rgba(200, 155, 60, 0.5) 62%, rgba(200, 155, 60, 0.1) 100%);
+      color: #3d2100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      z-index: 8;
+      box-shadow: 0 0 14px rgba(255, 216, 117, 0.88);
+      transition: transform 0.18s ease, opacity 0.22s ease;
+      animation: sparklePulse 2.3s infinite ease-in-out;
+    }
+
+    .hotspot-btn:hover {
+      transform: translate(-50%, -50%) scale(1.24);
+      background: radial-gradient(circle, #fff5cc 0%, #f3c453 72%, rgba(200, 155, 60, 0.3) 100%);
+    }
+
+    .hotspot-btn.keepsake-spot {
+      border-color: #86efac;
+      background: radial-gradient(circle, rgba(134, 239, 172, 0.96) 0%, rgba(16, 185, 129, 0.52) 65%, rgba(16, 185, 129, 0.1) 100%);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.92);
+    }
+
+    body.hints-off .hotspot-btn {
+      opacity: 0;
+    }
+
+    body.hints-off .hotspot-btn:hover {
+      opacity: 0.92;
+    }
+
+    @keyframes sparklePulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(255, 216, 117, 0.72), 0 0 0 0 rgba(255, 216, 117, 0.46); }
+      50% { box-shadow: 0 0 18px rgba(255, 216, 117, 0.96), 0 0 0 9px rgba(255, 216, 117, 0); }
+    }
+
+    .sparkle-particle {
+      position: absolute;
+      pointer-events: none;
+      z-index: 14;
+      font-size: 14px;
+      color: var(--gold-bright);
+      text-shadow: 0 0 8px rgba(255, 216, 117, 0.95);
+      transform: translate(-50%, -50%);
+      animation: particleBurst 0.76s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes particleBurst {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(140deg);
+      }
+    }
+
+    .comic-bubble {
+      position: absolute;
+      z-index: 16;
+      max-width: 245px;
+      background: #fffdf7;
+      color: #231b14;
+      border: 2px solid #2b2119;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+      pointer-events: none;
+      transform: translate(-50%, -100%) scale(0.85);
+      opacity: 0;
+      animation: bubblePop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .comic-bubble.below {
+      transform: translate(-50%, 16px) scale(0.85);
+      animation: bubblePopBelow 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .comic-bubble.fade-out {
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    @keyframes bubblePop {
+      to { opacity: 1; transform: translate(-50%, calc(-100% - 14px)) scale(1); }
+    }
+
+    @keyframes bubblePopBelow {
+      to { opacity: 1; transform: translate(-50%, 18px) scale(1); }
+    }
+
+    /* ==========================================================================
+       8. MINIMALIST COLLECTOR'S EDITION FRONT COVER (VIEW 0)
+       ========================================================================== */
+    .cover-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      border-radius: 4px 10px 10px 4px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 2px,
+          transparent 2px,
+          transparent 6px
+        ),
+        linear-gradient(160deg, #111726 0%, #0d1322 55%, #0b101c 100%);
+    }
+
+    .cover-stage::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 24px;
+      z-index: 8;
+      pointer-events: none;
+      background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.52) 0%,
+        rgba(255, 255, 255, 0.14) 26%,
+        rgba(0, 0, 0, 0.24) 55%,
+        rgba(255, 255, 255, 0.06) 76%,
+        rgba(0, 0, 0, 0) 100%
+      );
+    }
+
+    .cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-minimal-svg-wrap {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 44px 40px 84px 48px;
+      color: var(--gold-foil);
+    }
+
+    .cover-hairline-outer {
+      position: absolute;
+      inset: 18px 18px 18px 28px;
+      border: 1px solid rgba(228, 193, 112, 0.52);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .cover-hairline-inner {
+      position: absolute;
+      inset: 24px 24px 24px 34px;
+      border: 1px solid rgba(228, 193, 112, 0.22);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .cover-title-block {
+      text-align: center;
+      z-index: 4;
+      position: relative;
+    }
+
+    .cover-edition-kicker {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 9.5px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(228, 193, 112, 0.78);
+      margin-bottom: 10px;
+    }
+
+    .cover-main-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 31px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.18;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 16px rgba(228, 193, 112, 0.24);
+    }
+
+    .cover-subtitle {
+      font-family: 'Crimson Text', Georgia, serif;
+      font-style: italic;
+      font-size: 17.5px;
+      letter-spacing: 0.02em;
+      color: rgba(244, 229, 193, 0.9);
+      margin-top: 8px;
+      line-height: 1.3;
+    }
+
+    .cover-emblem-svg {
+      width: 100%;
+      max-width: 470px;
+      height: auto;
+      z-index: 4;
+      filter: drop-shadow(0 0 10px rgba(228, 193, 112, 0.2));
+    }
+
+    .cover-bottom-meta {
+      text-align: center;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cover-trio-names {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: rgba(228, 193, 112, 0.8);
+      text-transform: uppercase;
+    }
+
+    .cover-upload-subtle {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: rgba(203, 213, 225, 0.56);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 6px;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .cover-upload-subtle:hover {
+      color: var(--gold-bright);
+      background: rgba(228, 193, 112, 0.12);
+    }
+
+    .cover-art-header {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 86%;
+      z-index: 9;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(11, 16, 28, 0.8) 0%, rgba(11, 16, 28, 0.58) 100%);
+      border: 1px solid rgba(228, 193, 112, 0.42);
+      backdrop-filter: blur(5px);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .cover-stage:hover .cover-art-header {
+      opacity: 0.3;
+    }
+
+    .cover-art-header .c-t {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+    }
+
+    .cover-art-header .c-s {
+      font-family: 'Crimson Text', Georgia, serif;
+      font-style: italic;
+      font-size: 14.5px;
+      color: #f3e6cb;
+    }
+
+    .cover-open-pill {
+      position: absolute;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(11, 16, 28, 0.88);
+      color: var(--gold-bright);
+      border: 1px solid rgba(228, 193, 112, 0.65);
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cover-stage:hover .cover-open-pill {
+      transform: translateX(-50%) scale(1.05);
+      background: rgba(28, 41, 82, 0.96);
+      border-color: var(--gold-bright);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       9. MINIMALIST MIDNIGHT-NAVY BACK COVER (VIEW 12)
+       ========================================================================== */
+    .navy-back {
+      width: 100%;
+      height: 100%;
+      padding: 24px 28px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 2px,
+          transparent 2px,
+          transparent 6px
+        ),
+        linear-gradient(160deg, #111726 0%, #0d1322 58%, #0b101c 100%);
+      color: #f4e6c7;
+      position: relative;
+      border-radius: 10px 4px 4px 10px;
+    }
+
+    .navy-gold-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(228, 193, 112, 0.52);
+      border-radius: 6px;
+      padding: 26px 26px 22px 26px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .navy-gold-frame::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(228, 193, 112, 0.2);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .keepsake-kicker {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      color: rgba(228, 193, 112, 0.8);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .keepsake-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      text-align: center;
+    }
+
+    .keepsake-subtitle {
+      font-family: 'Crimson Text', Georgia, serif;
+      font-style: italic;
+      font-size: 15.5px;
+      color: rgba(235, 224, 200, 0.82);
+      text-align: center;
+      margin-top: 4px;
+      margin-bottom: 18px;
+    }
+
+    .keepsake-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      flex: 1;
+      margin-bottom: 18px;
+    }
+
+    .keepsake-card {
+      background: rgba(10, 15, 28, 0.55);
+      border: 1px solid rgba(228, 193, 112, 0.34);
+      border-radius: 10px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      color: #f4e8cd;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .keepsake-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-bright);
+      background: rgba(24, 36, 68, 0.72);
+    }
+
+    .keepsake-card.collected {
+      border-color: rgba(134, 239, 172, 0.55);
+      background: rgba(16, 42, 40, 0.45);
+    }
+
+    .keepsake-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .keepsake-svg-icon {
+      width: 24px;
+      height: 24px;
+      color: var(--gold-bright);
+    }
+
+    .keepsake-status {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(134, 239, 172, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(134, 239, 172, 0.32);
+    }
+
+    .keepsake-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 3px;
+    }
+
+    .keepsake-who {
+      font-family: 'Crimson Text', Georgia, serif;
+      font-size: 13.5px;
+      line-height: 1.3;
+      color: rgba(235, 224, 200, 0.85);
+    }
+
+    .back-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: auto;
+    }
+
+    .gold-action-btn {
+      background: transparent;
+      color: var(--gold-bright);
+      border: 1px solid rgba(228, 193, 112, 0.65);
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .gold-action-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(228, 193, 112, 0.16);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       10. ULTRA-SMOOTH HARDWARE-ACCELERATED 3D PAGE-FLIP ENGINE
+       ========================================================================== */
+    .flip-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      transform-style: preserve-3d;
+    }
+
+    .flip-leaf {
+      position: absolute;
+      top: 0;
+      width: var(--page-w);
+      height: var(--page-h);
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform var(--flip-duration) var(--flip-ease);
+    }
+
+    .flip-leaf.anchor-right-half {
+      left: 50%;
+      transform-origin: left center;
+      transform: rotateY(0deg);
+    }
+
+    .flip-leaf.anchor-right-half.flipping-next {
+      transform: rotateY(-180deg);
+    }
+
+    .flip-leaf.anchor-right-half.start-flipped {
+      transform: rotateY(-180deg);
+    }
+
+    .flip-leaf.anchor-right-half.flipping-prev {
+      transform: rotateY(0deg);
+    }
+
+    .flip-leaf.anchor-single {
+      left: 0;
+      transform-origin: left center;
+      transform: rotateY(0deg);
+      transition: transform 500ms var(--flip-ease), opacity 500ms ease;
+    }
+
+    .flip-leaf.single-out {
+      transform: rotateY(-108deg);
+      opacity: 0;
+    }
+
+    .flip-leaf.single-in-start {
+      transform: rotateY(-108deg);
+      opacity: 0;
+    }
+
+    .flip-leaf.single-in-end {
+      transform: rotateY(0deg);
+      opacity: 1;
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      background: var(--parchment);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.36);
+    }
+
+    .flip-leaf.anchor-right-half .flip-face.front {
+      border-radius: 0 6px 6px 0;
+      transform: rotateY(0deg) translateZ(0.6px);
+    }
+
+    .flip-leaf.anchor-right-half .flip-face.back {
+      border-radius: 6px 0 0 6px;
+      transform: rotateY(180deg) translateZ(0.6px);
+    }
+
+    .flip-leaf.anchor-single .flip-face.front {
+      border-radius: 6px;
+      transform: rotateY(0deg) translateZ(0.6px);
+    }
+
+    .flip-light-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .flip-face.front .flip-light-overlay {
+      background: linear-gradient(
+        to left,
+        rgba(0, 0, 0, 0.04) 0%,
+        rgba(0, 0, 0, 0.24) 72%,
+        rgba(0, 0, 0, 0.4) 100%
+      );
+    }
+
+    .flip-face.back .flip-light-overlay {
+      background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.04) 0%,
+        rgba(0, 0, 0, 0.24) 72%,
+        rgba(0, 0, 0, 0.4) 100%
+      );
+    }
+
+    .flip-leaf.flipping-next .flip-light-overlay,
+    .flip-leaf.flipping-prev .flip-light-overlay {
+      animation: pageShadowPeak var(--flip-duration) ease-in-out forwards;
+    }
+
+    @keyframes pageShadowPeak {
+      0%   { opacity: 0.04; }
+      50%  { opacity: 0.9; }
+      100% { opacity: 0.03; }
+    }
+
+    .under-cast-shadow {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: var(--page-w);
+      pointer-events: none;
+      z-index: 18;
+      opacity: 0;
+      animation: underShadowFade var(--flip-duration) ease-in-out forwards;
+    }
+
+    .under-cast-shadow.on-right {
+      left: 50%;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0.06) 45%, transparent 82%);
+    }
+
+    .under-cast-shadow.on-left {
+      left: 0;
+      background: linear-gradient(to left, rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0.06) 45%, transparent 82%);
+    }
+
+    @keyframes underShadowFade {
+      0%   { opacity: 0.72; }
+      50%  { opacity: 0.36; }
+      100% { opacity: 0; }
+    }
+
+    /* ==========================================================================
+       11. PHOTO MANAGER MODAL & THUMBNAIL GRID MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 14, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: min(760px, 95vw);
+      max-height: 86vh;
+      background: #141824;
+      border: 1px solid rgba(228, 193, 112, 0.35);
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: var(--text-ui);
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #101420;
+    }
+
+    .modal-title-group h3 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 16px;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+    }
+
+    .modal-title-group p {
+      font-size: 12px;
+      color: var(--text-ui-muted);
+      margin-top: 2px;
+    }
+
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1e2230;
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close-btn:hover {
+      background: #2c3144;
+      border-color: var(--gold-bright);
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      flex: 1;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(228, 193, 112, 0.3) transparent;
+    }
+
+    /* Photo Manager List */
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 9px;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .photo-row:hover {
+      border-color: rgba(228, 193, 112, 0.36);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .photo-thumb {
+      width: 84px;
+      height: 54px;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #0c101b;
+      border: 1px solid rgba(228, 193, 112, 0.25);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--text-ui-muted);
+      text-align: center;
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .photo-slot-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f4f5f8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .slot-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(228, 193, 112, 0.15);
+      color: var(--gold-bright);
+    }
+
+    .slot-tag.optional {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    .slot-tag.loaded {
+      background: rgba(16, 185, 129, 0.18);
+      color: #86efac;
+    }
+
+    .photo-slot-hint {
+      font-size: 11.5px;
+      color: var(--text-ui-muted);
+      margin-top: 3px;
+    }
+
+    .photo-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-danger-soft {
+      background: rgba(220, 38, 38, 0.14);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(220, 38, 38, 0.28);
+      border-color: #f87171;
+      color: #ffffff;
+    }
+
+    .photo-section-divider {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-foil);
+      margin: 14px 0 8px 2px;
+    }
+
+    /* Thumbnail Grid Modal */
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .thumb-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-ui);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .thumb-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(247, 223, 160, 0.55);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .thumb-card.current {
+      border-color: var(--gold-bright);
+      background: rgba(228, 193, 112, 0.14);
+    }
+
+    .thumb-preview {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #0b101c;
+      border: 1px solid rgba(228, 193, 112, 0.25);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 11px;
+      color: var(--gold-foil);
+      text-align: center;
+      padding: 6px;
+    }
+
+    .thumb-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .thumb-sub {
+      font-size: 10.5px;
+      color: var(--text-ui-muted);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       12. FLOATING TOAST & BOTTOM BOOKREADER BAR
+       ========================================================================== */
+    .story-toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: rgba(16, 20, 34, 0.96);
+      color: #fdf6e7;
+      border: 1px solid rgba(228, 193, 112, 0.6);
+      border-radius: 14px;
+      padding: 10px 18px;
+      max-width: min(520px, 92vw);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .story-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .story-toast .toast-emoji { font-size: 20px; flex-shrink: 0; }
+    .story-toast .toast-text { font-size: 13px; line-height: 1.4; font-weight: 500; }
+
+    .bottom-bar {
+      min-height: 52px;
+      background: var(--bottom-bar-bg);
+      border-top: 1px solid var(--bar-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 16px;
+      gap: 12px;
+      z-index: 50;
+    }
+
+    .scrubber-group {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 140px;
+    }
+
+    .page-scrubber {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #343848;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .page-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      border: 2px solid #131726;
+      box-shadow: 0 0 8px rgba(247, 223, 160, 0.6);
+      cursor: pointer;
+    }
+
+    .page-scrubber::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      border: 2px solid #131726;
+      cursor: pointer;
+    }
+
+    .page-status-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #d4d7e1;
+      white-space: nowrap;
+      min-width: 135px;
+      text-align: right;
+    }
+
+    .reader-controls {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .ctrl-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.13);
+      margin: 0 4px;
+    }
+
+    .icon-btn {
+      width: 33px;
+      height: 33px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e4e5ed;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .icon-btn.active {
+      background: rgba(228, 193, 112, 0.2);
+      border-color: rgba(247, 223, 160, 0.52);
+      color: var(--gold-bright);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    .zoom-readout {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-ui-muted);
+      min-width: 40px;
+      text-align: center;
+      cursor: pointer;
+      padding: 4px 4px;
+      border-radius: 6px;
+    }
+
+    .zoom-readout:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    @media (max-width: 860px) {
+      .brand-badge .brand-full { display: none; }
+      .stage-container { padding: 12px; }
+      .stage-side-nav { display: none; }
+      .page-status-label { display: none; }
+      .photo-row { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body class="exported-book">
+  <div class="app-shell" id="appShell">
+
+    <!-- ======================================================================
+         RESPONSIVE TOP TOOLBAR
+         ====================================================================== -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a data-library-link class="ui-btn" href="../../" title="Back to the story library" style="text-decoration:none">&#8592; Library</a>
+        <div class="brand-badge" title="Whiskers &amp; Witchcraft (Book 1)">
+          <span>✦</span>
+          <span class="brand-full">WHISKERS &amp; WITCHCRAFT</span>
+        </div>
+
+        <select id="chapterSelect" class="ui-select" aria-label="Jump to Chapter">
+          <option value="0">Front Cover</option>
+          <option value="1">Ch. 1: The Stray Parcel</option>
+          <option value="2">Ch. 2: Diagon Alley</option>
+          <option value="3">Ch. 3: The Grand Staircase</option>
+          <option value="4">Ch. 4 (Pt. 1): Into the Potions Dungeon</option>
+          <option value="5">Ch. 4 (Pt. 2): Levitation Pandemonium</option>
+          <option value="6">Ch. 5 (Pt. 1): The Library Standoff</option>
+          <option value="7">Ch. 5 (Pt. 2): Monster Book Mayhem</option>
+          <option value="8">Ch. 6 (Pt. 1): Old Friends on the 7th Floor</option>
+          <option value="9">Ch. 6 (Pt. 2): The Enchanted Gauntlet</option>
+          <option value="10">Ch. 7: The Cursed Treats</option>
+          <option value="11">Ch. 8: Lisa's Rescue &amp; Home Before Dinner</option>
+          <option value="12">Back Cover: Hogwarts Keepsakes</option>
+        </select>
+      </div>
+
+      <div class="top-right">
+        <button id="managePhotosBtn" class="ui-btn accent-gold editor-only" title="Open Photo Manager to easily swap any painting">
+          <span>🖼️ Manage Photos</span>
+          <span id="paintingsCount" class="count-pill">10/10</span>
+        </button>
+
+        <button id="topBatchLoadBtn" class="ui-btn editor-only" title="Select all your Book 1 paintings at once to auto-match by filename">
+          <span>⚡ Batch Auto-Load</span>
+        </button>
+        <input id="batchFileInput" type="file" multiple="" accept="image/*" hidden="">
+        <input id="singleFileInput" type="file" accept="image/*" hidden="">
+
+        <button id="hintsToggleBtn" class="ui-btn active" title="Toggle clickable golden magic hotspots">
+          <span>✨ Hints On</span>
+        </button>
+
+        <button id="topSoundBtn" class="ui-btn active" title="Toggle Web Audio sound effects">
+          <span>🔊 Sound On</span>
+        </button>
+
+        <button id="exportBookBtn" class="ui-btn primary editor-only" title="Download a standalone offline HTML copy with all loaded paintings embedded">
+          <span>✦ Export Shareable Book</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         DARK BOOKREADER STAGE
+         ====================================================================== -->
+    <main class="stage-container" id="stageContainer">
+      <button id="sidePrevBtn" class="stage-side-nav prev" aria-label="Previous Page" title="Previous Page (Left Arrow)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+
+      <div class="book-footprint" id="bookFootprint" style="width: 415px; height: 549px;">
+        <div id="book-scale-wrapper" class="" style="width: 620px; height: 820px; transform: scale(0.6694);">
+          <div class="book-body single-page closed-back" id="bookBody"></div>
+          <div class="flip-layer" id="flipLayer"></div>
+        </div>
+      </div>
+
+      <button id="sideNextBtn" class="stage-side-nav next" aria-label="Next Page" title="Next Page (Right Arrow)" disabled="">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </main>
+
+    <!-- ======================================================================
+         PHOTO MANAGER MODAL (SUPER EASY PICTURE SWAPPING)
+         ====================================================================== -->
+    
+
+    <!-- ======================================================================
+         THUMBNAIL GRID MODAL (QUICK CHAPTER OVERVIEW)
+         ====================================================================== -->
+    <div id="thumbModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="thumbModalTitle">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <h3 id="thumbModalTitle">📖 Page Overview</h3>
+            <p>Jump straight to any chapter spread or cover.</p>
+          </div>
+          <div class="modal-header-actions">
+            <button id="closeThumbModalBtn" class="modal-close-btn" aria-label="Close Page Overview">✕</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="thumb-grid" id="thumbGridContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         FLOATING INTERACTION TOAST
+         ====================================================================== -->
+    <div id="storyToast" class="story-toast" role="status" aria-live="polite">
+      <span id="toastEmoji" class="toast-emoji">🖼️</span>
+      <span id="toastText" class="toast-text">Updated photo for Ch. 8: Lisa's Rescue Finale (Optional)!</span>
+    </div>
+
+    <!-- ======================================================================
+         BOTTOM BOOKREADER CONTROL BAR
+         ====================================================================== -->
+    <footer class="bottom-bar">
+      <div class="scrubber-group">
+        <input id="pageScrubber" class="page-scrubber" type="range" min="0" max="12" value="0" aria-label="Book Progress">
+        <span id="pageStatusLabel" class="page-status-label">Hogwarts Keepsakes</span>
+      </div>
+
+      <div class="reader-controls">
+        <button id="prevBtn" class="icon-btn" title="Previous Page (Left Arrow)" aria-label="Previous Page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5l-7 7 7 7V5z"></path></svg>
+        </button>
+        <button id="nextBtn" class="icon-btn" title="Next Page (Right Arrow)" aria-label="Next Page" disabled="">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 5l7 7-7 7V5z"></path></svg>
+        </button>
+
+        <div class="ctrl-divider"></div>
+
+        <button id="singleViewBtn" class="icon-btn" title="Single-Page View" aria-label="Single-Page View">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="1.5"></rect></svg>
+        </button>
+        <button id="spreadViewBtn" class="icon-btn active" title="Two-Page Spread View" aria-label="Two-Page Spread View">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="9.5" height="16" rx="1.2"></rect><rect x="12" y="4" width="9.5" height="16" rx="1.2"></rect></svg>
+        </button>
+        <button id="thumbGridBtn" class="icon-btn" title="Page Thumbnail Grid" aria-label="Page Thumbnail Grid">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+
+        <div class="ctrl-divider"></div>
+
+        <button id="zoomOutBtn" class="icon-btn" title="Zoom Out" aria-label="Zoom Out">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+        </button>
+        <span id="zoomReadout" class="zoom-readout" title="Click to Reset Zoom to 100%">100%</span>
+        <button id="zoomInBtn" class="icon-btn" title="Zoom In" aria-label="Zoom In">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+        </button>
+
+        <div class="ctrl-divider"></div>
+
+        <button id="fullscreenBtn" class="icon-btn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
+          <svg id="fsExpandIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+          <svg id="fsCompressIcon" style="display:none;" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Embedded Images Dictionary (Serialized cleanly by Export Shareable Book) -->
+  <script id="embedded-images-script">
+    window.IMAGES = {"ch1":"images/ch1.jpg","ch2":"images/ch2.jpg","ch3":"images/ch3.jpg","ch4_1":"images/ch4_1.jpg","ch4_2":"images/ch4_2.jpg","ch5_1":"images/ch5_1.jpg","ch5_2":"images/ch5_2.jpg","ch6_1":"images/ch6_1.jpg","ch6_2":"images/ch6_2.jpg","ch7":"images/ch7.jpg","ch8":"images/ch8.jpg"};
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      /* ======================================================================
+         1. SAFE WEB AUDIO SYNTHESIZER (NO EXTERNAL SOUND FILES)
+         ====================================================================== */
+      const SoundFX = (() => {
+        let ctx = null;
+        let enabled = true;
+
+        function getCtx() {
+          try {
+            if (!ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) ctx = new AudioCtx();
+            }
+            if (ctx && ctx.state === 'suspended') {
+              ctx.resume().catch(() => {});
+            }
+            return ctx;
+          } catch (_) {
+            return null;
+          }
+        }
+
+        function createNoiseBuffer(audioCtx, durationSec) {
+          const size = Math.max(1, Math.floor(audioCtx.sampleRate * durationSec));
+          const buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < size; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          return buf;
+        }
+
+        return {
+          isEnabled: () => enabled,
+          setEnabled(val) { enabled = Boolean(val); },
+
+          play(type) {
+            if (!enabled) return;
+            const audioCtx = getCtx();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+
+            try {
+              if (type === 'pageFlip') {
+                const src = audioCtx.createBufferSource();
+                src.buffer = createNoiseBuffer(audioCtx, 0.24);
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1400, now);
+                filter.frequency.exponentialRampToValueAtTime(520, now + 0.22);
+                filter.Q.value = 1.1;
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.08, now + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+
+                src.connect(filter).connect(gain).connect(audioCtx.destination);
+                src.start(now);
+                src.stop(now + 0.24);
+              } else if (type === 'purr') {
+                const osc = audioCtx.createOscillator();
+                const lfo = audioCtx.createOscillator();
+                const lfoGain = audioCtx.createGain();
+                const mainGain = audioCtx.createGain();
+                const lp = audioCtx.createBiquadFilter();
+
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(52, now);
+                lfo.type = 'sine';
+                lfo.frequency.setValueAtTime(24, now);
+                lfoGain.gain.setValueAtTime(0.05, now);
+
+                lp.type = 'lowpass';
+                lp.frequency.setValueAtTime(155, now);
+
+                mainGain.gain.setValueAtTime(0.001, now);
+                mainGain.gain.linearRampToValueAtTime(0.1, now + 0.12);
+                mainGain.gain.setValueAtTime(0.09, now + 0.58);
+                mainGain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+
+                lfo.connect(lfoGain).connect(mainGain.gain);
+                osc.connect(lp).connect(mainGain).connect(audioCtx.destination);
+                osc.start(now);
+                lfo.start(now);
+                osc.stop(now + 0.9);
+                lfo.stop(now + 0.9);
+              } else if (type === 'meow') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(620, now);
+                osc.frequency.exponentialRampToValueAtTime(860, now + 0.12);
+                osc.frequency.exponentialRampToValueAtTime(480, now + 0.34);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.12, now + 0.06);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.38);
+              } else if (type === 'hiss') {
+                const src = audioCtx.createBufferSource();
+                src.buffer = createNoiseBuffer(audioCtx, 0.28);
+                const hp = audioCtx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.setValueAtTime(3200, now);
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.12, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+
+                src.connect(hp).connect(gain).connect(audioCtx.destination);
+                src.start(now);
+                src.stop(now + 0.28);
+              } else if (type === 'bubble') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320, now);
+                osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.13, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.18);
+              } else if (type === 'whoosh') {
+                const src = audioCtx.createBufferSource();
+                src.buffer = createNoiseBuffer(audioCtx, 0.4);
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(320, now);
+                filter.frequency.exponentialRampToValueAtTime(1850, now + 0.18);
+                filter.frequency.exponentialRampToValueAtTime(420, now + 0.38);
+                filter.Q.value = 1.6;
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.13, now + 0.12);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.39);
+
+                src.connect(filter).connect(gain).connect(audioCtx.destination);
+                src.start(now);
+                src.stop(now + 0.4);
+              } else if (type === 'squeak') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(580, now);
+                osc.frequency.exponentialRampToValueAtTime(1120, now + 0.1);
+                osc.frequency.exponentialRampToValueAtTime(680, now + 0.2);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.12, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.23);
+              } else if (type === 'magic' || type === 'chime') {
+                const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+                notes.forEach((freq, i) => {
+                  const osc = audioCtx.createOscillator();
+                  const gain = audioCtx.createGain();
+                  osc.type = 'sine';
+                  const t = now + i * 0.055;
+                  osc.frequency.setValueAtTime(freq, t);
+                  gain.gain.setValueAtTime(0.001, t);
+                  gain.gain.linearRampToValueAtTime(0.08, t + 0.02);
+                  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+                  osc.connect(gain).connect(audioCtx.destination);
+                  osc.start(t);
+                  osc.stop(t + 0.44);
+                });
+              }
+            } catch (_) {
+              // Ignore Web Audio autoplay blocks safely
+            }
+          }
+        };
+      })();
+
+      /* ======================================================================
+         2. MINIMALIST GOLD FINE-LINE SVG COVER ART & CHAPTER 8 FINALE SVG
+         ====================================================================== */
+      const MINIMAL_COVER_SVG = `
+        <svg class="cover-emblem-svg" viewBox="0 0 460 440" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldLineB1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f7dfa0" />
+              <stop offset="50%" stop-color="#e4c170" />
+              <stop offset="100%" stop-color="#c39642" />
+            </linearGradient>
+          </defs>
+
+          <!-- Delicate Celestial Orbit Rings -->
+          <circle cx="230" cy="218" r="186" stroke="url(#goldLineB1)" stroke-width="0.9" stroke-opacity="0.32" stroke-dasharray="3 6" />
+          <circle cx="230" cy="218" r="152" stroke="url(#goldLineB1)" stroke-width="0.8" stroke-opacity="0.22" />
+          <path d="M52 218 C 52 115, 130 42, 230 42 C 330 42, 408 115, 408 218" stroke="url(#goldLineB1)" stroke-width="1" stroke-opacity="0.38" />
+
+          <!-- Floating Symbols: Glowing Parcel, Wand, Bubbles, Polar Bear & Sparks -->
+          <g stroke="url(#goldLineB1)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Glowing Parcel Outline (Upper Left) -->
+            <g transform="translate(88, 124)">
+              <rect x="0" y="10" width="28" height="20" rx="2" fill="#f7dfa0" fill-opacity="0.1" />
+              <path d="M0 10 L7 2 H21 L28 10" />
+              <line x1="14" y1="10" x2="14" y2="30" />
+              <path d="M10 10 C 6 4, 12 1, 14 8 C 16 1, 22 4, 18 10" />
+              <path d="M14 -4 L15.5 0 L19.5 1.5 L15.5 3 L14 7 L12.5 3 L8.5 1.5 L12.5 0 Z" stroke-width="1" fill="#f7dfa0" fill-opacity="0.25" />
+            </g>
+
+            <!-- Lisa's Magic Wand Outline (Upper Right) -->
+            <g transform="translate(332, 118)">
+              <line x1="2" y1="30" x2="26" y2="6" stroke-width="1.8" />
+              <path d="M26 0 L28 5 L33 7 L28 9 L26 14 L24 9 L19 7 L24 5 Z" stroke-width="1.1" fill="#f7dfa0" fill-opacity="0.3" />
+              <circle cx="34" cy="16" r="1.4" fill="#f7dfa0" />
+              <circle cx="18" cy="2" r="1.2" fill="#f7dfa0" />
+            </g>
+
+            <!-- Floating Enchanted Bubbles -->
+            <circle cx="164" cy="78" r="11" stroke-opacity="0.72" />
+            <path d="M159 73 A 6 6 0 0 1 166 70" stroke-width="1" stroke-opacity="0.85" />
+            <circle cx="294" cy="78" r="9" stroke-opacity="0.7" />
+            <circle cx="76" cy="202" r="7" stroke-opacity="0.55" />
+            <circle cx="384" cy="198" r="8" stroke-opacity="0.55" />
+
+            <!-- Top Center 4-Point Sparkle -->
+            <path d="M230 56 L233 65 L242 68 L233 71 L230 80 L227 71 L218 68 L227 65 Z" fill="#f7dfa0" fill-opacity="0.26" />
+            <path d="M98 260 L100 266 L106 268 L100 270 L98 276 L96 270 L90 268 L96 266 Z" />
+            <path d="M362 256 L364 262 L370 264 L364 266 L362 272 L360 266 L354 264 L360 262 Z" />
+            <path d="M132 368 L134 373 L139 375 L134 377 L132 382 L130 377 L125 375 L130 373 Z" />
+            <path d="M328 368 L330 373 L335 375 L330 377 L328 382 L326 377 L321 375 L326 373 Z" />
+            <path d="M88 282 Q 140 254, 180 270 T 282 266 T 370 282" stroke-width="0.9" stroke-opacity="0.45" stroke-dasharray="2 5" />
+          </g>
+
+          <!-- =================================================================
+               MINIMALIST GOLD FINE-LINE OUTLINES OF JACK, MOCHA, LOKI & POLAR BEAR
+               ================================================================= -->
+          <g stroke="url(#goldLineB1)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Grounding Crescent Arc -->
+            <path d="M114 334 Q 230 358, 346 334" stroke-width="1.2" stroke-opacity="0.7" />
+            <path d="M158 346 Q 230 364, 302 346" stroke-width="0.9" stroke-opacity="0.4" />
+
+            <!-- LEFT CAT: MOCHA (Regal seated silhouette) -->
+            <g transform="translate(116, 214)">
+              <path d="M22 30 L18 10 L32 22 C 37 20, 44 20, 49 22 L62 10 L58 30" />
+              <path d="M22 30 C 19 42, 26 52, 40 52 C 54 52, 61 42, 58 30" />
+              <path d="M31 35 Q 34 33, 37 35" stroke-width="1.3" />
+              <path d="M44 35 Q 47 33, 50 35" stroke-width="1.3" />
+              <path d="M16 40 L6 38 M17 44 L7 45" stroke-width="1" stroke-opacity="0.7" />
+              <path d="M64 40 L74 38 M63 44 L73 45" stroke-width="1" stroke-opacity="0.7" />
+              <path d="M26 50 C 16 70, 14 96, 22 114 L56 114 C 60 94, 58 72, 52 50" />
+              <path d="M38 78 L38 114" stroke-width="1.2" stroke-opacity="0.6" />
+              <path d="M20 112 C 4 110, 2 92, 12 86" />
+            </g>
+
+            <!-- CENTER CAT: JACK (Dignified, outdoorsy explorer seated tall) -->
+            <g transform="translate(184, 174)">
+              <path d="M24 34 L20 10 L37 24 C 43 22, 51 22, 57 24 L74 10 L70 34" />
+              <path d="M24 34 C 20 48, 30 60, 47 60 C 64 60, 74 48, 70 34" />
+              <path d="M44 26 L47 32 L50 26" stroke-width="1.1" stroke-opacity="0.75" />
+              <path d="M34 40 Q 38 37, 42 40" stroke-width="1.4" />
+              <path d="M52 40 Q 56 37, 60 40" stroke-width="1.4" />
+              <path d="M45 46 L47 48 L49 46" stroke-width="1.2" />
+              <path d="M18 45 L6 43 M19 50 L8 52" stroke-width="1.05" stroke-opacity="0.75" />
+              <path d="M76 45 L88 43 M75 50 L86 52" stroke-width="1.05" stroke-opacity="0.75" />
+              <path d="M29 58 C 18 82, 18 118, 26 150 L68 150 C 76 118, 76 82, 65 58" />
+              <path d="M40 98 L40 150 M54 98 L54 150" stroke-width="1.2" stroke-opacity="0.65" />
+              <path d="M26 150 Q 33 154, 40 150 M54 150 Q 61 154, 68 150" />
+            </g>
+
+            <!-- TINY GREEN-SCARFED POLAR BEAR OUTLINE (Tucked beside Jack's paws) -->
+            <g transform="translate(216, 354)" stroke-width="1.35">
+              <circle cx="8" cy="7" r="3" />
+              <circle cx="20" cy="7" r="3" />
+              <circle cx="14" cy="13" r="7.5" fill="#111726" />
+              <circle cx="11.5" cy="12" r="0.8" fill="#f7dfa0" />
+              <circle cx="16.5" cy="12" r="0.8" fill="#f7dfa0" />
+              <path d="M13 15 L14 16 L15 15" />
+              <!-- Scarf Accent -->
+              <path d="M8 20 Q 14 23, 20 20" stroke="#6ee7b7" stroke-width="2" />
+              <path d="M17 21 L19 28" stroke="#6ee7b7" stroke-width="1.8" />
+              <path d="M8 21 C 6 28, 7 34, 14 34 C 21 34, 22 28, 20 21" />
+            </g>
+
+            <!-- RIGHT CAT: LOKI (Playful crouch pawing at a floating bubble) -->
+            <g transform="translate(264, 216)">
+              <path d="M22 30 L18 11 L32 22 C 37 20, 44 20, 49 22 L62 11 L58 30" />
+              <path d="M22 30 C 19 41, 26 51, 40 51 C 54 51, 61 41, 58 30" />
+              <circle cx="33" cy="35" r="1.8" fill="#f7dfa0" />
+              <circle cx="47" cy="35" r="1.8" fill="#f7dfa0" />
+              <path d="M16 40 L7 38 M17 44 L8 45" stroke-width="1" stroke-opacity="0.7" />
+              <path d="M64 40 L73 38 M63 44 L72 45" stroke-width="1" stroke-opacity="0.7" />
+              <path d="M28 50 C 20 68, 22 94, 28 112 L62 112 C 68 92, 66 68, 54 50" />
+              <path d="M24 72 C 12 68, 8 60, 14 54" />
+              <path d="M62 110 C 80 106, 84 82, 74 72 C 68 66, 74 58, 80 62" />
+              <circle cx="8" cy="48" r="5" stroke-width="1.15" />
+            </g>
+          </g>
+        </svg>
+      `;
+
+      /* Built-in Minimalist Gold-and-Navy Fine-Line SVG Illustration for Chapter 8 Finale */
+      const CHAPTER8_FINALE_SVG = `
+        <svg class="finale-svg-canvas" viewBox="0 0 640 400" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist illustration of Lisa's wand, the cozy hearth, and Jack, Mocha, and Loki reunited">
+          <defs>
+            <linearGradient id="finNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#182342" />
+              <stop offset="100%" stop-color="#0d1324" />
+            </linearGradient>
+            <linearGradient id="finGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#b8882c" />
+              <stop offset="50%" stop-color="#d4a445" />
+              <stop offset="100%" stop-color="#94681c" />
+            </linearGradient>
+          </defs>
+
+          <!-- Warm Parchment Frame Borders -->
+          <rect x="14" y="14" width="612" height="372" rx="10" stroke="url(#finGold)" stroke-width="1.2" stroke-opacity="0.6" />
+          <rect x="20" y="20" width="600" height="360" rx="7" stroke="#182342" stroke-width="0.7" stroke-opacity="0.22" />
+
+          <!-- Cozy Stone Hearth Archway in Center-Background -->
+          <g stroke="url(#finNavy)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M180 318 V170 C 180 96, 460 96, 460 170 V318" stroke-opacity="0.85" />
+            <path d="M206 318 V176 C 206 118, 434 118, 434 176 V318" stroke="url(#finGold)" stroke-width="1.2" />
+            <line x1="154" y1="318" x2="486" y2="318" stroke-width="2" />
+            <!-- Mantlepiece & Glowing Floo Flames -->
+            <path d="M276 316 C 266 286, 286 262, 298 242 C 304 264, 314 252, 322 224 C 336 254, 352 266, 354 286 C 362 274, 370 288, 362 316" stroke="url(#finGold)" stroke-width="1.8" fill="#e4c170" fill-opacity="0.18" />
+            <path d="M294 316 C 292 296, 308 282, 320 264 C 332 282, 344 294, 342 316" stroke="#1b7854" stroke-width="1.4" stroke-opacity="0.75" />
+          </g>
+
+          <!-- Lisa's Glowing Wand & Arresto Momentum Star Trail -->
+          <g stroke-linecap="round" stroke-linejoin="round">
+            <line x1="92" y1="158" x2="176" y2="92" stroke="url(#finNavy)" stroke-width="3.2" />
+            <line x1="92" y1="158" x2="176" y2="92" stroke="url(#finGold)" stroke-width="1" stroke-dasharray="4 6" />
+            <!-- Starburst at Wand Tip -->
+            <path d="M186 72 L190 83 L201 87 L190 91 L186 102 L182 91 L171 87 L182 83 Z" stroke="url(#finGold)" stroke-width="1.4" fill="#f7dfa0" fill-opacity="0.5" />
+            <!-- Sweeping Magical Arc across the Hearth -->
+            <path d="M198 88 C 268 48, 390 46, 476 104 C 520 134, 540 184, 514 230" stroke="url(#finGold)" stroke-width="1.3" stroke-dasharray="4 6" />
+            <!-- Floating Stars -->
+            <path d="M320 52 L322 58 L328 60 L322 62 L320 68 L318 62 L312 60 L318 58 Z" stroke="url(#finGold)" stroke-width="1.2" fill="#f7dfa0" fill-opacity="0.4" />
+            <path d="M448 76 L450 81 L455 83 L450 85 L448 90 L446 85 L441 83 L446 81 Z" stroke="url(#finGold)" stroke-width="1.2" />
+            <path d="M518 148 L520 153 L525 155 L520 157 L518 162 L516 157 L511 155 L516 153 Z" stroke="url(#finGold)" stroke-width="1.2" />
+            <circle cx="256" cy="68" r="2.2" fill="#d4a445" />
+            <circle cx="388" cy="64" r="2.2" fill="#d4a445" />
+            <circle cx="536" cy="196" r="2" fill="#d4a445" />
+          </g>
+
+          <!-- Three Cats Reunited on the Cozy Hearth Rug -->
+          <ellipse cx="320" cy="342" rx="224" ry="26" stroke="url(#finGold)" stroke-width="1.2" stroke-dasharray="5 5" fill="#e4c170" fill-opacity="0.08" />
+
+          <g stroke="url(#finNavy)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#fbf7ef">
+            <!-- Left: Jack + Polar Bear -->
+            <g transform="translate(150, 232)">
+              <path d="M22 28 L18 8 L33 20 C 39 18, 46 18, 52 20 L66 8 L62 28" />
+              <path d="M22 28 C 19 40, 28 50, 42 50 C 56 50, 65 40, 62 28" />
+              <path d="M32 34 Q 35 31, 38 34 M46 34 Q 49 31, 52 34" stroke-width="1.5" />
+              <path d="M26 48 C 16 68, 16 94, 24 110 L60 110 C 68 94, 68 68, 58 48" />
+              <path d="M20 108 C 4 106, 2 88, 12 82" fill="none" />
+              <!-- Tiny Polar Bear beside Jack -->
+              <g transform="translate(-32, 74)" stroke-width="1.5">
+                <circle cx="8" cy="7" r="3" />
+                <circle cx="20" cy="7" r="3" />
+                <circle cx="14" cy="13" r="7" />
+                <path d="M8 20 Q 14 23, 20 20" stroke="#1b7854" stroke-width="2.2" fill="none" />
+                <path d="M8 21 C 6 28, 8 34, 14 34 C 20 34, 22 28, 20 21" />
+              </g>
+            </g>
+
+            <!-- Center: Mocha Purring Happily -->
+            <g transform="translate(278, 244)">
+              <path d="M20 26 L16 8 L30 19 C 35 17, 41 17, 46 19 L59 8 L55 26" />
+              <path d="M20 26 C 17 37, 25 46, 38 46 C 51 46, 58 37, 55 26" />
+              <path d="M29 31 Q 32 29, 35 31 M41 31 Q 44 29, 47 31" stroke-width="1.4" />
+              <path d="M24 44 C 15 62, 16 86, 24 100 L52 100 C 60 86, 60 62, 51 44" />
+              <!-- Tiny Heart Above Mocha -->
+              <path d="M38 -2 C 35 -6, 30 -4, 30 0 C 30 4, 38 9, 38 9 C 38 9, 46 4, 46 0 C 46 -4, 41 -6, 38 -2 Z" stroke="#7c1d26" stroke-width="1.3" fill="#7c1d26" fill-opacity="0.16" />
+            </g>
+
+            <!-- Right: Loki Curled Up on a Cozy Cushion -->
+            <g transform="translate(402, 248)">
+              <path d="M20 26 L17 9 L30 19 C 35 17, 41 17, 46 19 L58 9 L55 26" />
+              <path d="M20 26 C 17 37, 25 46, 38 46 C 51 46, 58 37, 55 26" />
+              <path d="M29 32 Q 32 30, 35 32 M41 32 Q 44 30, 47 32" stroke-width="1.4" />
+              <path d="M24 45 C 14 62, 14 86, 24 98 L62 98 C 72 86, 68 62, 52 45" />
+              <path d="M62 96 C 80 94, 84 74, 72 64" fill="none" />
+            </g>
+          </g>
+
+          <!-- Delicate Bottom Caption -->
+          <text x="320" y="366" text-anchor="middle" fill="#6b5739" font-family="Cinzel, Georgia, serif" font-size="11" letter-spacing="3">HOME BEFORE DINNER • SAFE &amp; SOUND</text>
+        </svg>
+      `;
+
+      const KEEPSAKE_LIST = [
+        {
+          id: 'k1',
+          num: 1,
+          name: 'The Stray Parcel',
+          who: 'A glowing green Hogwarts parcel delivered right to the front rug by barn owl.',
+          svg: '<svg class="keepsake-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M4 8 L8 4 H16 L20 8"/><line x1="12" y1="8" x2="12" y2="20"/></svg>'
+        },
+        {
+          id: 'k2',
+          num: 2,
+          name: 'Diagon Alley',
+          who: 'Loki rolled upside down outside the Owl Emporium while Jack marched ahead.',
+          svg: '<svg class="keepsake-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 H21"/><path d="M5 20 V9 L12 4 L19 9 V20"/><rect x="9" y="13" width="6" height="7"/></svg>'
+        },
+        {
+          id: 'k3',
+          num: 3,
+          name: 'The Moving Staircases',
+          who: 'Mocha spotted Lisa in Gryffindor robes while Loki batted a floating candle.',
+          svg: '<svg class="keepsake-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 H10 V15 H15 V10 H20 V5"/></svg>'
+        },
+        {
+          id: 'k4',
+          num: 4,
+          name: 'The Bubbling Cauldron',
+          who: 'One curious paw in the Potions Dungeon sent Jack floating past teacups and bubbles.',
+          svg: '<svg class="keepsake-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10 H19 C 19 16, 16 20, 12 20 C 8 20, 5 16, 5 10 Z"/><path d="M9 6 C 9 4, 11 4, 11 2"/><path d="M14 7 C 14 5, 16 5, 16 3"/></svg>'
+        },
+        {
+          id: 'k5',
+          num: 5,
+          name: 'The Monster Book',
+          who: 'Loki poked the belted book in the Restricted Section and sent the caped cats flying.',
+          svg: '<svg class="keepsake-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="20"/><path d="M11 10 L13 13 L15 10 L17 13"/></svg>'
+        },
+        {
+          id: 'k6',
+          num: 6,
+          name: 'The Cursed Treats',
+          who: 'Rainbow starlight sent Loki floating upside down until Lisa saved the day.',
+          svg: '<svg class="keepsake-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L14.5 9.5 L21 12 L14.5 14.5 L12 21 L9.5 14.5 L3 12 L9.5 9.5 Z"/></svg>'
+        }
+      ];
+
+      /* ======================================================================
+         3. COMPLETE 8-CHAPTER STORY DATA (13 VIEWS TOTAL, ZERO EM DASHES)
+            Matches user's exact 10 paintings + built-in Chapter 8 SVG Finale!
+         ====================================================================== */
+      const PHOTO_SLOTS = [
+        { key: 'ch1',   title: 'Ch. 1: The Stray Parcel',                 hint: 'Chapter 1.jpeg (Glowing green box & owl)', required: true,  spreadIdx: 1 },
+        { key: 'ch2',   title: 'Ch. 2: Diagon Alley',                     hint: 'Chapter 2.jpeg (Owl Emporium & cobblestones)', required: true, spreadIdx: 2 },
+        { key: 'ch3',   title: 'Ch. 3: The Grand Staircase',              hint: 'Chapter 3.jpeg (Moving stairs & Lisa in hall)', required: true, spreadIdx: 3 },
+        { key: 'ch4_1', title: 'Ch. 4 (Pt. 1): Into the Potions Dungeon', hint: 'Chapter 4.jpeg (Loki poking purple cauldron)', required: true, spreadIdx: 4 },
+        { key: 'ch4_2', title: 'Ch. 4 (Pt. 2): Levitation Pandemonium',   hint: 'Chapter 5.jpeg (Floating Jack & teacups)', required: true, spreadIdx: 5 },
+        { key: 'ch5_1', title: 'Ch. 5 (Pt. 1): The Library Standoff',     hint: 'Chapter 6.jpeg (Two caped cats & Monster Book)', required: true, spreadIdx: 6 },
+        { key: 'ch5_2', title: 'Ch. 5 (Pt. 2): Monster Book Mayhem',      hint: 'Gemini_Generated_Image.jpeg (Monster Book chaos)', required: true, spreadIdx: 7 },
+        { key: 'ch6_1', title: 'Ch. 6 (Pt. 1): Old Friends on 7th Floor', hint: 'Chapter 7.jpeg (Kota, Cheeseball & Dustball)', required: true, spreadIdx: 8 },
+        { key: 'ch6_2', title: 'Ch. 6 (Pt. 2): The Enchanted Gauntlet',   hint: 'Chapter 8.jpeg (Fluffy, Snitch & Chessboard)', required: true, spreadIdx: 9 },
+        { key: 'ch7',   title: 'Ch. 7: The Cursed Treats',                hint: 'Chapter 9.jpeg (Rainbow jar & upside-down Loki)', required: true, spreadIdx: 10 },
+        { key: 'cover', title: 'Front Cover (Optional)',                  hint: 'Minimalist gold fine-line cover is built in', required: false, spreadIdx: 0 },
+        { key: 'ch8',   title: "Ch. 8: Lisa's Rescue Finale (Optional)",  hint: 'Minimalist gold-and-navy finale SVG is built in', required: false, spreadIdx: 11 }
+      ];
+
+      const REQUIRED_KEYS = PHOTO_SLOTS.filter((s) => s.required).map((s) => s.key);
+
+      const SPREAD_STORIES = [
+        // View 1: Ch 1
+        {
+          badge: 'CHAPTER 1 • THE PORTAL',
+          runningHeader: 'Chapter 1: The Stray Parcel',
+          title: 'The Stray Parcel',
+          imgKey: 'ch1',
+          imgLabel: 'Chapter 1: The Stray Parcel',
+          caption: 'A barn owl swoops past the front door as Loki leans in to inspect a glowing green Hogwarts parcel.',
+          footerStamp: '✦ Keepsake #1: The Stray Parcel',
+          hotspots: [
+            { x: 60, y: 74, sound: 'magic', keepsakeId: 'k1', text: 'FWOOSH! Green Floo sparks curl out of the unwrapped Hogwarts parcel!' },
+            { x: 35, y: 74, sound: 'purr', text: 'Jack sits loyally right beside his green-scarfed polar bear.' },
+            { x: 78, y: 58, sound: 'meow', text: 'Mocha: "Loki, do NOT stick your nose in that box."' }
+          ],
+          paragraphs: [
+            'It was supposed to be a quiet evening at home, which is always the exact moment Loki decides to start something.',
+            'Lisa had left for her semester at Hogwarts earlier that month, and the living room felt far too peaceful without her. Jack sat neatly by the wooden front door beside his favorite green-scarfed polar bear plush, ears angled toward the porch in case a neighborhood bird fluttered past the glass. Across the rug, Mocha was trying to claim a cozy nap spot without Loki following her every move.',
+            'Then the front door clicked open a crack, and a sleek barn owl swooped right through the twilight, dropping a ribbon-tied cardboard parcel onto the doormat before banking back into the night sky.',
+            'Before Mocha could even sit up, the red-and-gold ribbon popped loose on its own. A swirling plume of emerald sparkles and glowing green mist curled straight out of the box, smelling faintly like warm hearth wood and Lisa\'s favorite Gryffindor scarf.',
+            'Jack did not flinch. He kept a dignified eye on the glowing parcel, completely ignoring Mocha while making sure his polar bear stayed safely tucked at his side. Mocha stared wide-eyed at the emerald sparks, sensing immediately that this box was nothing but trouble.',
+            'Loki, naturally, leaned straight over the edge with his pink nose twitching and poked the brightest spark he could find.',
+            { sfx: 'FWOOSH!' },
+            'The green mist flared around the doormat, whisking Jack, his polar bear, Mocha, and Loki straight out of the living room in a whirlwind of starlight.'
+          ]
+        },
+        // View 2: Ch 2
+        {
+          badge: 'CHAPTER 2 • WIZARDING STREETS',
+          runningHeader: 'Chapter 2: Diagon Alley',
+          title: 'Diagon Alley',
+          imgKey: 'ch2',
+          imgLabel: 'Chapter 2: Diagon Alley',
+          caption: 'Outside the Owl Emporium, Loki rolls upside down on the cobblestones while Jack strides forward with his polar bear.',
+          footerStamp: '✦ Keepsake #2: Diagon Alley',
+          hotspots: [
+            { x: 24, y: 80, sound: 'purr', text: 'Loki: "Warm wizarding cobblestones! Must roll immediately!"' },
+            { x: 52, y: 72, sound: 'squeak', keepsakeId: 'k2', text: 'Jack spots a dozen owls in the window. Ultimate outdoor walk!' },
+            { x: 76, y: 74, sound: 'meow', text: 'Mocha marches ahead, determined to track down Lisa.' }
+          ],
+          paragraphs: [
+            'They landed with a soft thump on uneven stone cobblestones in the middle of the busiest magical street in Britain: Diagon Alley.',
+            'Pointed hats bobbed past crooked timber storefronts. In the window to their right, polished racing broomsticks hovered gently behind the glass. Across the lane sat the Owl Emporium, its wooden ledges perched full of wide-eyed barn owls and tawny owls.',
+            'Jack immediately decided this was the greatest outdoor walk of his entire life. With his green-scarfed polar bear safely tucked inside a stray canvas satchel beside him, he strode forward down the sunlit street, tail held high, scanning the owl ledges like a seasoned explorer.',
+            'Mocha wasted zero time sightseeing. She caught the faint, unmistakable scent of Hogwarts parchment drifting from the passing wizards and marched briskly ahead down the lane, completely focused on finding Lisa.',
+            'Loki, on the other hand, made it roughly four paces before discovering that Diagon Alley cobblestones were warm, slightly gritty, and engineered specifically for rolling. He flopped straight onto his back in the middle of the walkway, kicking all four paws in the air and purring happily while wizards in cloaks stepped politely around him.',
+            'When a group of students hurried past talking about catching the Hogwarts Express, Mocha gave one sharp, insistent chirp. Jack grabbed the strap of his polar bear satchel, Loki scrambled back onto his paws, and the trio slipped unseen into the bustle heading straight for the castle.'
+          ]
+        },
+        // View 3: Ch 3
+        {
+          badge: 'CHAPTER 3 • MOVING STEPS',
+          runningHeader: 'Chapter 3: The Grand Staircase',
+          title: 'The Grand Staircase',
+          imgKey: 'ch3',
+          imgLabel: 'Chapter 3: The Grand Staircase',
+          caption: 'High above the portraits, Mocha spots Lisa walking down a torchlit hallway while Loki swats a floating candle.',
+          footerStamp: '✦ Keepsake #3: The Moving Staircases',
+          hotspots: [
+            { x: 86, y: 36, sound: 'chime', text: 'There she is! Lisa of House Gryffindor heading down the corridor!' },
+            { x: 75, y: 74, sound: 'squeak', keepsakeId: 'k3', text: 'Loki tries to high-five a floating Hogwarts candle.' },
+            { x: 44, y: 62, sound: 'whoosh', text: 'Jack calmly crosses a stone staircase that just decided to move!' }
+          ],
+          paragraphs: [
+            'Hogwarts was even bigger on the inside, and none of the stairs seemed willing to stay put.',
+            'Towering stone walls stretched up into the rafters, covered from floor to ceiling in gilded portraits of squinting wizards and witches who leaned out of their frames to whisper as the three housecats trotted by. Dozens of enchanted candles drifted lazily through the air like slow fireflies.',
+            'Jack walked confidently across a narrow stone staircase bridge just as it began to swing across the open stairwell, completely unfazed by the height. After all, if you can climb backyard trees without breaking a sweat, a moving castle staircase is barely a warmup.',
+            'At the top of the stone landing, Mocha hopped gracefully onto the carved banister and froze. Her ears snapped straight forward.',
+            'Down a glowing, torchlit archway just ahead, a familiar silhouette in flowing scarlet-and-gold Gryffindor robes was walking briskly around the corner. It was Lisa!',
+            'Mocha let out an eager chirp and prepared to sprint straight after her. Beside the steps, however, Loki had just discovered a floating wax candle hovering right at nose level. He sat back on his haunches and gave it a curious, playful bat, sending a shower of warm wax sparks drifting toward the dungeon stairs just as the staircase clicked into a brand-new corridor.'
+          ]
+        },
+        // View 4: Ch 4 Pt 1
+        {
+          badge: 'CHAPTER 4 • PART I',
+          runningHeader: 'Chapter 4: Into the Potions Dungeon',
+          title: 'Into the Potions Dungeon',
+          imgKey: 'ch4_1',
+          imgLabel: 'Chapter 4 (Pt. 1): Into the Potions Dungeon',
+          caption: 'In the candlelit dungeon, Loki reaches straight for a steaming purple cauldron while Jack inspects a basket of herbs.',
+          hotspots: [
+            { x: 54, y: 40, sound: 'bubble', keepsakeId: 'k4', text: 'Loki: "Ooh, glowing purple soup! Let me poke it."' },
+            { x: 32, y: 78, sound: 'squeak', text: 'Jack checks the wicker herb basket for hidden castle mice.' },
+            { x: 80, y: 56, sound: 'hiss', text: 'Mocha sits safely on a stool, silently judging Loki.' }
+          ],
+          paragraphs: [
+            'Following the wrong shifting staircase landed the trio deep underground in the chilly, candlelit Potions Dungeon.',
+            'Shelves lined with glowing glass vials, dried roots, and shimmering powders rose up the stone walls. Bundles of strange herbs hung from the arched ceiling, filling the room with the sharp scent of peppermint, sulfur, and toasted dandelion.',
+            'Mocha took one look at the damp stone floor and immediately hopped onto a tall wooden stool near the corner, wrapping her tortoiseshell tail neatly around her paws. She wanted out of this basement and back on Lisa\'s trail as fast as possible.',
+            'Jack trotted straight over to a woven wicker basket sitting on the flagstones, poking his nose into the pile of fresh leaves and mushrooms. It looked like a decent outdoor foraging spot, and there was always a chance a dungeon mouse was napping underneath the roots.',
+            'Up on the heavy wooden workbench, meanwhile, a round pewter cauldron was simmering gently with bright violet mist and tiny golden sparkles.',
+            'Loki had jumped onto the table the second he spotted the rising steam. Ears perked and eyes locked onto the glowing bubbles, he lifted one white front paw and reached straight out to give the swirling potion a single, mischievous tap.'
+          ]
+        },
+        // View 5: Ch 4 Pt 2
+        {
+          badge: 'CHAPTER 4 • PART II',
+          runningHeader: 'Chapter 4: Levitation Pandemonium',
+          title: 'Levitation Pandemonium',
+          imgKey: 'ch4_2',
+          imgLabel: 'Chapter 4 (Pt. 2): Levitation Pandemonium',
+          caption: 'Purple sparks erupt from the cauldron, lifting Jack serenely into the air surrounded by teacups, bubbles, and feathers.',
+          footerStamp: '✦ Keepsake #4: The Bubbling Cauldron',
+          hotspots: [
+            { x: 53, y: 26, sound: 'bubble', text: 'Jack drifts calmly above the cauldron with zero panic.' },
+            { x: 25, y: 66, sound: 'squeak', text: 'Loki tries to swat a floating porcelain teacup!' },
+            { x: 76, y: 72, sound: 'hiss', text: 'Mocha shakes glowing potion sparkles off her paw in disgust.' }
+          ],
+          paragraphs: [
+            'The cauldron did not explode. It sighed, hiccuped, and turned gravity completely off.',
+            { sfx: 'BLOOP! POP! SHIMMER!' },
+            'A glittering fountain of lavender mist, rainbow bubbles, and golden stars burst out of the pewter pot. Instantly, everything light enough to drift began rising toward the vaulted stone ceiling. Porcelain teacups spun in lazy circles, quill feathers danced like butterflies, and sheets of parchment fluttered through the air.',
+            'Right in the center of the swirling violet glow, Jack floated serenely three feet above the workbench.',
+            'Most cats would have scrambled wildly in midair. Jack simply kept his composure, floating forward like a calm, dignified explorer taking in the view from an upper tree branch. Honestly, being up here made it much easier to keep an eye on the room.',
+            'Down on the floor, Loki was thrilled beyond words. He stood up on his hind legs, grinning wide as he swatted playfully at a floating teacup drifting right past his whiskers. Across the room, Mocha lifted one front paw and shook off a stubborn clump of glowing green potion sparkles with the most unimpressed glare in Hogwarts history.',
+            'A minute later, the charm fizzled out with a soft chime, setting Jack gently back onto the flagstones. Mocha hopped off her stool and bolted straight for the open dungeon doorway before Loki could touch anything else.'
+          ]
+        },
+        // View 6: Ch 5 Pt 1
+        {
+          badge: 'CHAPTER 5 • PART I',
+          runningHeader: 'Chapter 5: The Library Standoff',
+          title: 'The Library Standoff',
+          imgKey: 'ch5_1',
+          imgLabel: 'Chapter 5 (Pt. 1): The Library Standoff',
+          caption: 'Outside the Restricted Section, two caped Hogwarts cats glare from wooden stools while Loki pokes a belted furry book.',
+          hotspots: [
+            { x: 18, y: 78, sound: 'hiss', keepsakeId: 'k5', text: 'Loki pokes the Monster Book of Monsters. Bad idea!' },
+            { x: 78, y: 54, sound: 'meow', text: 'Two snooty caped Hogwarts cats think they own the library.' },
+            { x: 46, y: 68, sound: 'purr', text: 'Mocha and Jack refuse to back down from a standoff.' }
+          ],
+          paragraphs: [
+            'Climbing back up from the dungeons led the trio into the hushed, lamp-lit halls of the Hogwarts Library, right outside the arched stone entrance marked RESTRICTED SECTION.',
+            'Towering oak bookshelves stretched up into the shadows while enchanted reference books glided lazily between tables. Warm amber desk lamps cast a cozy glow across the patterned Persian rug.',
+            'Blocking the main aisle, perched like tiny royalty on two wooden stools, sat a pair of remarkably snooty castle cats. One was a cloud-white Persian wearing a crimson velvet cape; the other was a sleek Siamese draped in midnight blue. Both narrowed their eyes as if to ask who had invited three outsiders into their quiet reading room.',
+            'Mocha arched her chin right back, completely unintimidated by velvet capes. Jack stood calmly beside her, ears forward and utterly unbothered, ready to stroll right past them on his way out.',
+            'Neither of them noticed that Loki had already wandered over to the bottom bookshelf on the left.',
+            'Wedged between two dusty spellbooks sat a furry, leather-belted volume with a heavy brass buckle: the Monster Book of Monsters. It twitched once and let out a low, muffled grumble. Naturally, Loki reached out one curious paw and tapped the buckle.'
+          ]
+        },
+        // View 7: Ch 5 Pt 2
+        {
+          badge: 'CHAPTER 5 • PART II',
+          runningHeader: 'Chapter 5: Monster Book Mayhem',
+          title: 'Monster Book Mayhem',
+          imgKey: 'ch5_2',
+          imgLabel: 'Chapter 5 (Pt. 2): Monster Book Mayhem',
+          caption: 'The belted book springs loose across the rug as Jack charges boldly down the aisle and the caped cats leap for cover.',
+          footerStamp: '✦ Keepsake #5: The Monster Book',
+          hotspots: [
+            { x: 26, y: 76, sound: 'hiss', text: 'CHOMP! The Monster Book of Monsters tumbles across the rug!' },
+            { x: 50, y: 58, sound: 'whoosh', text: 'Jack charges straight down the center aisle like a fearless trailblazer!' },
+            { x: 74, y: 40, sound: 'meow', text: 'The red-caped and blue-caped cats abandon their standoff instantly!' }
+          ],
+          paragraphs: [
+            'The brass buckle popped open with a sharp snap.',
+            { sfx: 'SNAP! CHOMP! FLUTTER!' },
+            'The Monster Book of Monsters sprang off the shelf like a furry jack-in-the-box, kicking up dust and snapping its leafy jaws as loose parchment pages exploded into the air like confetti.',
+            'Instantly, the two snooty caped cats abandoned all dignity. The fluffy white cat in the crimson cape vaulted straight into midair off its stool, while the blue-caped Siamese scrambled onto the nearest oak table to stay clear of the chomping pages.',
+            'Jack did not even break stride. Treating the library chaos like an obstacle course in the woods, he charged straight down the center of the Persian rug with fearless focus, weaving past flying parchment as the Monster Book tumbled harmlessly into a stack of encyclopedias behind him.',
+            'Mocha darted smoothly down the right side of the aisle, heading straight for the bright archway leading back into the castle corridor. Back beside the low shelf, Loki sat neatly with his tail curled around his paws, blinking up at the mayhem with wide, completely innocent eyes before bounding cheerfully after his siblings.'
+          ]
+        },
+        // View 8: Ch 6 Pt 1
+        {
+          badge: 'CHAPTER 6 • PART I',
+          runningHeader: 'Chapter 6: Old Friends on the 7th Floor',
+          title: 'Old Friends on the 7th Floor',
+          imgKey: 'ch6_1',
+          imgLabel: 'Chapter 6 (Pt. 1): Old Friends on the 7th Floor',
+          caption: 'Outside a glowing wooden door on the 7th floor, the trio reunites with foster alumni Kota, Cheeseball, and Dustball.',
+          hotspots: [
+            { x: 64, y: 66, sound: 'meow', text: 'Kota, Cheeseball, and Dustball greet their old friends!' },
+            { x: 78, y: 70, sound: 'purr', text: 'Warm purrs and shoutouts to Denise and Felix!' },
+            { x: 30, y: 74, sound: 'magic', text: 'Golden sparkles swirl around the secret Room of Requirement door!' }
+          ],
+          paragraphs: [
+            'Up on the quiet, torchlit seventh floor, the scent of Lisa grew stronger than ever. Right in the middle of the stone corridor, a shimmering ribbon of golden magic swirled around an ornate carved wooden door that had not been there a moment earlier.',
+            'Waiting patiently beside the glowing threshold were three very familiar faces.',
+            'Sitting tall in the front was Kota, a sleek black-and-white tuxedo cat with bright, clever eyes. Right beside Kota sat Cheeseball, a warm orange tabby, and Dustball, a fluffy silver-grey tabby with a gentle smile. They were beloved alumni from the very same foster home back in the muggle world, now thriving as honorary Hogwarts castle guides.',
+            'Jack set his green-scarfed polar bear neatly on the flagstones and gave his old friends a warm, respectful nod. Mocha trotted up for happy nose-boops, relieved to finally see some sensible cats, while Loki sniffed eagerly at the glowing golden trail curling across the floor.',
+            'With soft purrs and friendly tail flicks, Kota, Cheeseball, and Dustball shared the secret shortcut behind the glowing door, along with warm shoutouts to Denise and Felix. Just beyond this chamber, they promised, was the fastest route straight to Lisa.'
+          ]
+        },
+        // View 9: Ch 6 Pt 2
+        {
+          badge: 'CHAPTER 6 • PART II',
+          runningHeader: 'Chapter 6: The Enchanted Gauntlet',
+          title: 'The Enchanted Gauntlet',
+          imgKey: 'ch6_2',
+          imgLabel: 'Chapter 6 (Pt. 2): The Enchanted Gauntlet',
+          caption: 'Mocha soothes sleeping Fluffy, Loki leaps for a Golden Snitch, and Jack strides across a floating chessboard toward glowing Cat Treats.',
+          hotspots: [
+            { x: 42, y: 72, sound: 'purr', text: 'Mocha gently pats Fluffy to sleep on the velvet cushion.' },
+            { x: 28, y: 26, sound: 'whoosh', text: 'Loki leaps high to bat a fluttering Golden Snitch!' },
+            { x: 76, y: 54, sound: 'chime', text: 'Jack crosses the floating chessboard straight toward the Cat Treats!' }
+          ],
+          paragraphs: [
+            'Behind the glowing door stretched a vast, candlelit puzzle chamber packed with classic Hogwarts obstacles. Most young wizards needed a full evening and a stack of textbooks to cross it. Three housecats needed about ninety seconds.',
+            'In the center of the room, curled on an oversized plum-velvet cushion beside a warm hearth, snoozed a giant three-headed dog named Fluffy. One head cracked an eye open as they entered, letting out a low rumble. Mocha simply trotted right up, rested one gentle tortoiseshell paw softly on his giant nose, and purred until all three heads sighed and drifted happily back to sleep.',
+            'Over by the stone archway, a tiny, winged Golden Snitch zipped overhead in a trail of sparks. Loki launched himself straight into the air like a furry acrobat, stretching his paws high to chase the ultimate flying toy while Jack\'s polar bear watched safely from a stack of velvet cushions.',
+            'And across the floating black-and-white chessboard bridge on the right, Jack spotted the prize perched on a carved stone pedestal: a glowing glass jar labeled CAT TREATS. Tail steady and eyes locked on target, Jack strolled effortlessly across the hovering tiles.'
+          ]
+        },
+        // View 10: Ch 7
+        {
+          badge: 'CHAPTER 7 • RAINBOW CHAOS',
+          runningHeader: 'Chapter 7: The Cursed Treats',
+          title: 'The Cursed Treats',
+          imgKey: 'ch7',
+          imgLabel: 'Chapter 7: The Cursed Treats',
+          caption: 'The jar pops open in a burst of rainbow sparkles, sending Loki floating upside down while Jack snacks on fallen star treats.',
+          footerStamp: '✦ Keepsake #6: The Cursed Treats',
+          hotspots: [
+            { x: 60, y: 34, sound: 'magic', keepsakeId: 'k6', text: 'WHOA! Loki floats upside down in a rainbow swirl of starlight!' },
+            { x: 30, y: 76, sound: 'squeak', text: 'Jack casually enjoys a few fallen star-shaped treats.' },
+            { x: 82, y: 74, sound: 'hiss', text: 'Mocha raises a warning paw: "I told you not to open that!"' }
+          ],
+          paragraphs: [
+            'Jack reached the stone pedestal, gave the glowing glass jar one polite sniff, and nudged the lid just enough to see if the star-shaped biscuits inside were any good. A few golden treats tumbled neatly onto the floor beside his paws.',
+            'Jack hopped down and began calmly munching a fallen biscuit. Crunchy, slightly magical, ten out of ten.',
+            'Loki, however, arrived two seconds later at full sprint, vaulted straight onto the pedestal, and batted the glass lid clean off.',
+            { sfx: 'POP! SPARKLE! WHOOSH!' },
+            'A dazzling geyser of rainbow light, floating feathers, and spinning golden stars erupted straight out of the Cursed Treats jar. Before Loki could even blink, the buoyant magic lifted him completely upside down into the air above the pedestal.',
+            'He did not mind one bit. Suspended in a shimmering rainbow swirl with all four paws waving happily toward the vaulted ceiling and his tongue poking out in pure chaotic glee, Loki looked like he had just unlocked the secret of the universe.',
+            'Beside the pedestal, Mocha raised one warning tortoiseshell paw and glared up at her floating brother, while Jack kept right on snacking beside his green-scarfed polar bear. Just then, the heavy oak door at the far end of the chamber swung wide open.'
+          ]
+        },
+        // View 11: Ch 8 (Built-in Minimalist Gold-and-Navy Finale SVG!)
+        {
+          badge: 'CHAPTER 8 • THE FINALE',
+          runningHeader: "Chapter 8: Lisa's Rescue & Home Before Dinner",
+          title: "Lisa's Rescue & Home Before Dinner",
+          imgKey: 'ch8',
+          imgLabel: "Chapter 8: Lisa's Rescue & Home Before Dinner",
+          useFinaleSvg: true,
+          caption: 'With one sparkling Arresto Momentum, Lisa brings Loki safely down, scoops up Mocha for chin scratches, and sends the crew home before dinner.',
+          footerStamp: '✦ THE END • Book 1 Complete ✦',
+          hotspots: [
+            { x: 26, y: 26, sound: 'whoosh', text: 'Lisa: "Arresto Momentum!" Loki drifts safely back down!' },
+            { x: 50, y: 74, sound: 'purr', text: 'Mocha finally gets five-star chin scratches from Lisa!' },
+            { x: 30, y: 76, sound: 'chime', text: 'Jack sticks proudly beside Lisa with his green-scarfed polar bear.' }
+          ],
+          paragraphs: [
+            '"Jack?! Mocha?! Loki?!"',
+            'Lisa of House Gryffindor stood in the doorway in her scarlet-and-gold robes, eyes wide with stunned relief as the rainbow magic suddenly flickered and began to fade.',
+            'Loki started to tumble downward, but Lisa raised her wand in one crisp, practiced arc.',
+            { sfx: 'ARRESTO MOMENTUM!' },
+            'A warm ribbon of golden light swept smoothly beneath Loki, slowing his fall into a gentle, feather-soft landing right beside Jack\'s polar bear.',
+            'Mocha darted straight across the stones and pressed her head warmly against Lisa\'s hand, purring loud enough to echo off the rafters as Lisa knelt down and delivered the exact chin scratches Mocha had crossed an entire magical castle to find. Jack trotted right up beside Lisa\'s other side, blinking proudly with his polar bear tucked neatly at her feet.',
+            'Laughing softly and shaking her head, Lisa guided all three adventurers to the cozy stone fireplace at the edge of the chamber. With a pinch of green Floo powder, a warm hug, and a promise to visit again soon, the hearth flared bright emerald.',
+            'A heartbeat later, Jack, Mocha, and Loki stepped cleanly back onto their own living room rug, right on time for dinner. And tucked safely out of sight beneath the couch, one tiny star-shaped treat gave a faint, mischievous little sparkle.',
+            { sfx: 'The End.' }
+          ]
+        }
+      ];
+
+      // Build flat PAGES (0..23) and SPREADS (0..12) — 13 VIEWS TOTAL!
+      const PAGES = [];
+      const SPREADS = [];
+
+      // View 0: Front Cover (single centered 620x820)
+      PAGES.push({ type: 'cover', imgKey: 'cover', spreadIdx: 0 });
+      SPREADS.push({
+        label: 'Front Cover',
+        sub: 'Front Cover',
+        pages: [0],
+        singleCentered: true,
+        closedClass: 'closed-front'
+      });
+
+      // Views 1..11: 11 Interior Spreads (Pages 1..22)
+      let pageCounter = 1;
+      SPREAD_STORIES.forEach((st) => {
+        const sIdx = SPREADS.length;
+        const pLeft = PAGES.length;
+        PAGES.push({
+          type: 'prose',
+          pageNum: pageCounter++,
+          spreadIdx: sIdx,
+          badge: st.badge,
+          runningHeader: st.runningHeader,
+          chapterTitle: st.title,
+          paragraphs: st.paragraphs
+        });
+
+        const pRight = PAGES.length;
+        PAGES.push({
+          type: 'plate',
+          pageNum: pageCounter++,
+          spreadIdx: sIdx,
+          runningHeader: st.runningHeader,
+          imgKey: st.imgKey,
+          imgLabel: st.imgLabel,
+          useFinaleSvg: Boolean(st.useFinaleSvg),
+          caption: st.caption,
+          footerStamp: st.footerStamp,
+          hotspots: st.hotspots
+        });
+
+        SPREADS.push({
+          label: st.runningHeader,
+          sub: 'Pages ' + (pageCounter - 2) + '-' + (pageCounter - 1),
+          pages: [pLeft, pRight],
+          imgKey: st.imgKey,
+          useFinaleSvg: Boolean(st.useFinaleSvg)
+        });
+      });
+
+      // View 12: Back Cover (single centered 620x820)
+      const backPageIdx = PAGES.length;
+      const backSpreadIdx = SPREADS.length;
+      PAGES.push({ type: 'back', spreadIdx: backSpreadIdx });
+      SPREADS.push({
+        label: 'Hogwarts Keepsakes',
+        sub: 'Back Cover',
+        pages: [backPageIdx],
+        singleCentered: true,
+        closedClass: 'closed-back'
+      });
+
+      /* ======================================================================
+         4. APPLICATION STATE & DOM REFERENCES
+         ====================================================================== */
+      const state = {
+        viewMode: 'spread',
+        spreadIdx: 0,
+        singlePageIdx: 0,
+        zoom: 1.0,
+        hintsOn: true,
+        isFlipping: false,
+        queuedAction: null,
+        images: Object.assign({}, window.IMAGES || {}),
+        foundKeepsakes: new Set(),
+        pendingSingleSlotKey: null,
+        cssFullscreen: false
+      };
+
+      const dom = {
+        stage: document.getElementById('stageContainer'),
+        footprint: document.getElementById('bookFootprint'),
+        scaler: document.getElementById('book-scale-wrapper'),
+        bookBody: document.getElementById('bookBody'),
+        flipLayer: document.getElementById('flipLayer'),
+        chapterSelect: document.getElementById('chapterSelect'),
+        scrubber: document.getElementById('pageScrubber'),
+        statusLabel: document.getElementById('pageStatusLabel'),
+        paintingsCount: document.getElementById('paintingsCount'),
+        managePhotosBtn: document.getElementById('managePhotosBtn'),
+        topBatchLoadBtn: document.getElementById('topBatchLoadBtn'),
+        modalBatchLoadBtn: document.getElementById('modalBatchLoadBtn'),
+        photoModal: document.getElementById('photoModal'),
+        closePhotoModalBtn: document.getElementById('closePhotoModalBtn'),
+        photoManagerList: document.getElementById('photoManagerList'),
+        thumbModal: document.getElementById('thumbModal'),
+        thumbGridBtn: document.getElementById('thumbGridBtn'),
+        closeThumbModalBtn: document.getElementById('closeThumbModalBtn'),
+        thumbGridContainer: document.getElementById('thumbGridContainer'),
+        batchFileInput: document.getElementById('batchFileInput'),
+        singleFileInput: document.getElementById('singleFileInput'),
+        hintsToggleBtn: document.getElementById('hintsToggleBtn'),
+        topSoundBtn: document.getElementById('topSoundBtn'),
+        exportBookBtn: document.getElementById('exportBookBtn'),
+        prevBtn: document.getElementById('prevBtn'),
+        nextBtn: document.getElementById('nextBtn'),
+        sidePrevBtn: document.getElementById('sidePrevBtn'),
+        sideNextBtn: document.getElementById('sideNextBtn'),
+        singleViewBtn: document.getElementById('singleViewBtn'),
+        spreadViewBtn: document.getElementById('spreadViewBtn'),
+        zoomOutBtn: document.getElementById('zoomOutBtn'),
+        zoomInBtn: document.getElementById('zoomInBtn'),
+        zoomReadout: document.getElementById('zoomReadout'),
+        fullscreenBtn: document.getElementById('fullscreenBtn'),
+        fsExpandIcon: document.getElementById('fsExpandIcon'),
+        fsCompressIcon: document.getElementById('fsCompressIcon'),
+        toast: document.getElementById('storyToast'),
+        toastEmoji: document.getElementById('toastEmoji'),
+        toastText: document.getElementById('toastText')
+      };
+
+      /* ======================================================================
+         5. GLOBAL DRAG-AND-DROP GUARD
+         ====================================================================== */
+      window.addEventListener('dragover', (e) => { e.preventDefault(); }, false);
+      window.addEventListener('drop', (e) => { e.preventDefault(); }, false);
+
+      /* ======================================================================
+         6. TOAST, SPARKLE PARTICLES & COMIC SPEECH BUBBLES
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(emoji, text, duration) {
+        const ms = duration || 3500;
+        dom.toastEmoji.textContent = emoji;
+        dom.toastText.textContent = text;
+        dom.toast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toast.classList.remove('visible');
+        }, ms);
+      }
+
+      function spawnSparkleBurst(container, xPct, yPct, isKeepsake) {
+        const symbols = isKeepsake ? ['✦', '★', '✨', '✸', '✧'] : ['✦', '★', '✨', '✧'];
+        const count = isKeepsake ? 13 : 9;
+        for (let i = 0; i < count; i++) {
+          const sp = document.createElement('span');
+          sp.className = 'sparkle-particle';
+          sp.textContent = symbols[i % symbols.length];
+          if (isKeepsake && i % 2 === 0) sp.style.color = '#6ee7b7';
+          const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.44 - 0.22);
+          const dist = 26 + Math.random() * 42;
+          sp.style.left = xPct + '%';
+          sp.style.top = yPct + '%';
+          sp.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+          sp.style.setProperty('--dy', Math.round(Math.sin(angle) * dist) + 'px');
+          container.appendChild(sp);
+          setTimeout(() => {
+            if (sp.parentNode) sp.parentNode.removeChild(sp);
+          }, 780);
+        }
+      }
+
+      function showComicBubble(container, xPct, yPct, text) {
+        container.querySelectorAll('.comic-bubble').forEach((b) => {
+          if (b.parentNode) b.parentNode.removeChild(b);
+        });
+
+        const bubble = document.createElement('div');
+        bubble.className = 'comic-bubble';
+        bubble.textContent = text;
+
+        const clampedX = Math.max(25, Math.min(75, xPct));
+        bubble.style.left = clampedX + '%';
+        bubble.style.top = yPct + '%';
+        if (yPct < 36) bubble.classList.add('below');
+
+        container.appendChild(bubble);
+        setTimeout(() => {
+          bubble.classList.add('fade-out');
+          setTimeout(() => {
+            if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+          }, 300);
+        }, 3200);
+      }
+
+      /* ======================================================================
+         7. STRICT FIXED-PROPORTION BOOK SCALING (620x820 / 1240x820)
+         ====================================================================== */
+      function isSpreadSingleWidth(spreadIdx) {
+        return Boolean(SPREADS[spreadIdx] && SPREADS[spreadIdx].singleCentered);
+      }
+
+      function updateBookScale(forceTwoPageWidth, immediate) {
+        const rect = dom.stage.getBoundingClientRect();
+        const padX = window.innerWidth <= 860 ? 24 : 118;
+        const padY = 30;
+        const availW = Math.max(260, rect.width - padX);
+        const availH = Math.max(260, rect.height - padY);
+
+        const single = !forceTwoPageWidth && (state.viewMode === 'single' || isSpreadSingleWidth(state.spreadIdx));
+        const bookW = single ? 620 : 1240;
+        const bookH = 820;
+
+        const scaleTwo = Math.min(availW / 1240, availH / 820);
+        const scaleOne = Math.min(availW / 620, availH / 820);
+        const baseScale = (state.viewMode === 'spread') ? Math.min(scaleTwo, scaleOne) : scaleOne;
+        const finalScale = Math.max(0.22, baseScale * state.zoom);
+
+        if (immediate) {
+          dom.scaler.classList.add('no-scale-anim');
+        } else {
+          dom.scaler.classList.remove('no-scale-anim');
+        }
+
+        dom.scaler.style.width = bookW + 'px';
+        dom.scaler.style.height = bookH + 'px';
+        dom.scaler.style.transform = 'scale(' + finalScale.toFixed(4) + ')';
+
+        dom.footprint.style.width = Math.round(bookW * finalScale) + 'px';
+        dom.footprint.style.height = Math.round(bookH * finalScale) + 'px';
+      }
+
+      /* ======================================================================
+         8. PAGE DOM BUILDERS
+         ====================================================================== */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function buildEmptySlot(sideClass) {
+        const slot = document.createElement('div');
+        slot.className = ('page-slot empty-slot ' + (sideClass || '')).trim();
+        return slot;
+      }
+
+      function buildPageElement(pageIdx, sideClass) {
+        const page = PAGES[pageIdx];
+        const slot = document.createElement('div');
+        slot.className = ('page-slot ' + (sideClass || '')).trim();
+        if (!page) return slot;
+
+        // VIEW 0: MINIMALIST COLLECTOR'S EDITION FRONT COVER
+        if (page.type === 'cover') {
+          const imgUrl = state.images['cover'];
+          slot.innerHTML =
+            '<div class="cover-stage" data-drop-key="cover">' +
+              (imgUrl
+                ? '<img class="cover-img" src="' + imgUrl + '" alt="Whiskers &amp; Witchcraft Cover Art" />' +
+                  '<div class="cover-art-header">' +
+                    '<div class="c-t">WHISKERS &amp; WITCHCRAFT</div>' +
+                    '<div class="c-s">Jack, Mocha, and Loki\'s Accidental Hogwarts Adventure</div>' +
+                  '</div>' +
+                  '<button class="art-change-btn editor-only" data-pick-key="cover">📷 Change Cover</button>'
+                : '<div class="cover-minimal-svg-wrap">' +
+                    '<div class="cover-hairline-outer"></div>' +
+                    '<div class="cover-hairline-inner"></div>' +
+                    '<div class="cover-title-block">' +
+                      '<div class="cover-edition-kicker">✦ Book I • Collector\'s Edition ✦</div>' +
+                      '<h1 class="cover-main-title">WHISKERS &amp;<br/>WITCHCRAFT</h1>' +
+                      '<div class="cover-subtitle">Jack, Mocha, and Loki\'s Accidental<br/>Hogwarts Adventure</div>' +
+                    '</div>' +
+                    MINIMAL_COVER_SVG +
+                    '<div class="cover-bottom-meta">' +
+                      '<div class="cover-trio-names">Jack • Mocha • Loki</div>' +
+                      '<button class="cover-upload-subtle editor-only" data-pick-key="cover">Optional: drop or click to upload custom cover image</button>' +
+                    '</div>' +
+                  '</div>'
+              ) +
+              '<div class="cover-open-pill" data-action="open-book">Open Book →</div>' +
+            '</div>';
+
+          attachImageInteractions(slot);
+
+          const openBtn = slot.querySelector('[data-action="open-book"]');
+          if (openBtn) {
+            openBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              goNext();
+            });
+          }
+
+          const stageEl = slot.querySelector('.cover-stage');
+          if (stageEl) {
+            stageEl.addEventListener('click', (e) => {
+              if (e.target.closest('[data-pick-key]')) return;
+              goNext();
+            });
+          }
+          return slot;
+        }
+
+        // LEFT PAGE: COMFORTABLE YA PROSE
+        if (page.type === 'prose') {
+          const totalChars = page.paragraphs.reduce((sum, p) => sum + (typeof p === 'string' ? p.length : 12), 0);
+          const densityClass = totalChars > 1450 ? 'dense' : '';
+
+          const parasHtml = page.paragraphs.map((p, idx) => {
+            if (typeof p === 'object' && p.sfx) {
+              return '<div class="sfx-line">' + escapeHtml(p.sfx) + '</div>';
+            }
+            const isDropCap = idx === 0;
+            return '<p class="' + (isDropCap ? 'drop-cap' : '') + '">' + escapeHtml(p) + '</p>';
+          }).join('');
+
+          slot.innerHTML =
+            '<div class="page-inner">' +
+              '<div class="page-top-meta">' +
+                '<span class="chapter-badge">' + escapeHtml(page.badge) + '</span>' +
+                '<span class="running-header">Whiskers &amp; Witchcraft</span>' +
+              '</div>' +
+              '<h2 class="chapter-title">' + escapeHtml(page.chapterTitle) + '</h2>' +
+              '<div class="story-prose ' + densityClass + '">' + parasHtml + '</div>' +
+              '<div class="page-footer">' +
+                '<span>Whiskers &amp; Witchcraft</span>' +
+                '<span>' + page.pageNum + '</span>' +
+              '</div>' +
+            '</div>';
+          return slot;
+        }
+
+        // RIGHT PAGE: ILLUSTRATED WATERCOLOR PLATE (OR BUILT-IN CH 8 FINALE SVG)
+        if (page.type === 'plate') {
+          const imgUrl = state.images[page.imgKey];
+          const hotspotsHtml = (page.hotspots || []).map((h, idx) => (
+            '<button class="hotspot-btn ' + (h.keepsakeId ? 'keepsake-spot' : '') + '" ' +
+              'style="left:' + h.x + '%; top:' + h.y + '%;" ' +
+              'data-hs-idx="' + idx + '" title="Click to interact" aria-label="Interactive hotspot">✦</button>'
+          )).join('');
+
+          let mediaHtml = '';
+          let frameExtraClass = '';
+
+          if (imgUrl) {
+            mediaHtml = '<img src="' + imgUrl + '" alt="' + escapeHtml(page.imgLabel) + '" />';
+          } else if (page.useFinaleSvg) {
+            frameExtraClass = ' parchment-svg-bg';
+            mediaHtml = CHAPTER8_FINALE_SVG;
+          } else {
+            mediaHtml =
+              '<div class="art-placeholder" data-pick-key="' + page.imgKey + '">' +
+                '<div class="ph-icon">🎨</div>' +
+                '<div class="ph-title">' + escapeHtml(page.imgLabel) + '</div>' +
+                '<div class="ph-sub">Click <strong>Change Picture</strong> above, drop an image here, or open <strong>Manage Photos</strong> in the top bar.</div>' +
+              '</div>';
+          }
+
+          slot.innerHTML =
+            '<div class="page-inner">' +
+              '<div class="page-top-meta">' +
+                '<span class="running-header">' + escapeHtml(page.runningHeader || '') + '</span>' +
+                '<span class="running-header">Illustrated Plate</span>' +
+              '</div>' +
+              '<div class="plate-wrapper">' +
+                '<div class="plate-card">' +
+                  '<div class="art-frame' + frameExtraClass + '" data-drop-key="' + page.imgKey + '">' +
+                    mediaHtml +
+                    '<button class="art-change-btn editor-only" data-pick-key="' + page.imgKey + '" title="Pick any image from your computer for this page">📷 Change Picture</button>' +
+                    hotspotsHtml +
+                  '</div>' +
+                  '<div class="plate-caption">' + escapeHtml(page.caption || '') + '</div>' +
+                '</div>' +
+                '<div class="plate-hint-note">' +
+                  '<span>✨</span>' +
+                  '<span>Click the glowing sparkles on the painting to hear the cats &amp; magic!</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="page-footer">' +
+                (page.footerStamp
+                  ? '<span class="keepsake-stamp">' + escapeHtml(page.footerStamp) + '</span>'
+                  : '<span>Illustrated Plate</span>'
+                ) +
+                '<span>' + page.pageNum + '</span>' +
+              '</div>' +
+            '</div>';
+
+          attachImageInteractions(slot);
+
+          const artFrame = slot.querySelector('.art-frame');
+          slot.querySelectorAll('.hotspot-btn').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const hs = page.hotspots[Number(btn.dataset.hsIdx)];
+              if (!hs) return;
+              SoundFX.play(hs.sound);
+              if (hs.keepsakeId) {
+                state.foundKeepsakes.add(hs.keepsakeId);
+              }
+              spawnSparkleBurst(artFrame, hs.x, hs.y, Boolean(hs.keepsakeId));
+              showComicBubble(artFrame, hs.x, hs.y, hs.text);
+            });
+          });
+          return slot;
+        }
+
+        // VIEW 12: MATCHING MINIMALIST MIDNIGHT-NAVY BACK COVER
+        if (page.type === 'back') {
+          const cardsHtml = KEEPSAKE_LIST.map((k) => {
+            const found = state.foundKeepsakes.has(k.id);
+            return (
+              '<button class="keepsake-card ' + (found ? 'collected' : '') + '" data-kid="' + k.id + '">' +
+                '<div>' +
+                  '<div class="keepsake-top">' +
+                    k.svg +
+                    '<span class="keepsake-status">' + (found ? '✓ Collected' : '✦ Keepsake') + '</span>' +
+                  '</div>' +
+                  '<div class="keepsake-name">' + k.num + '. ' + escapeHtml(k.name) + '</div>' +
+                '</div>' +
+                '<div class="keepsake-who">' + escapeHtml(k.who) + '</div>' +
+              '</button>'
+            );
+          }).join('');
+
+          slot.innerHTML =
+            '<div class="navy-back">' +
+              '<div class="navy-gold-frame">' +
+                '<div class="keepsake-kicker">✦ Back Cover • Book I Complete ✦</div>' +
+                '<h2 class="keepsake-title">Hogwarts Adventure Keepsakes</h2>' +
+                '<div class="keepsake-subtitle">Memories from Jack, Mocha, and Loki\'s first magical adventure</div>' +
+                '<div class="keepsake-grid">' + cardsHtml + '</div>' +
+                '<div class="back-actions">' +
+                  '<button class="gold-action-btn" data-action="restart-book">↺ Read Again</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          slot.querySelectorAll('.keepsake-card').forEach((card) => {
+            card.addEventListener('click', () => {
+              const k = KEEPSAKE_LIST.find((x) => x.id === card.dataset.kid);
+              if (!k) return;
+              state.foundKeepsakes.add(k.id);
+              card.classList.add('collected');
+              const st = card.querySelector('.keepsake-status');
+              if (st) st.textContent = '✓ Collected';
+              SoundFX.play('magic');
+              showToast('✦', k.name + ': ' + k.who, 4200);
+            });
+          });
+
+          const restartBtn = slot.querySelector('[data-action="restart-book"]');
+          if (restartBtn) {
+            restartBtn.addEventListener('click', () => navigateToSpread(0));
+          }
+          return slot;
+        }
+
+        return slot;
+      }
+
+      /* ======================================================================
+         9. SUPER EASY PHOTO MANAGER, SMART BATCH AUTO-LOAD & DRAG-AND-DROP
+         ====================================================================== */
+      function openSingleFilePicker(slotKey) {
+        state.pendingSingleSlotKey = slotKey;
+        dom.singleFileInput.value = '';
+        dom.singleFileInput.click();
+      }
+
+      function attachImageInteractions(container) {
+        container.querySelectorAll('[data-pick-key]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openSingleFilePicker(el.dataset.pickKey);
+          });
+        });
+
+        container.querySelectorAll('[data-drop-key]').forEach((zone) => {
+          const key = zone.dataset.dropKey;
+          zone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            zone.classList.add('drag-over');
+          });
+          zone.addEventListener('dragleave', () => {
+            zone.classList.remove('drag-over');
+          });
+          zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.remove('drag-over');
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file && file.type && file.type.indexOf('image/') === 0) {
+              readImageFileIntoSlot(file, key, true);
+            }
+          });
+        });
+      }
+
+      function readImageFileIntoSlot(file, key, notify) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.images[key] = ev.target.result;
+          updatePaintingsCounter();
+          renderStaticView();
+          if (dom.photoModal.classList.contains('open')) {
+            renderPhotoManager();
+          }
+          if (notify) {
+            SoundFX.play('magic');
+            const meta = PHOTO_SLOTS.find((s) => s.key === key);
+            showToast('🖼️', 'Updated photo for ' + (meta ? meta.title : key) + '!');
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function updatePaintingsCounter() {
+        let loaded = 0;
+        REQUIRED_KEYS.forEach((k) => {
+          if (state.images[k]) loaded++;
+        });
+        dom.paintingsCount.textContent = loaded + '/10';
+      }
+
+      /**
+       * Smart filename matcher specifically tuned for the user's 10 Book 1 paintings
+       * (Chapter 1.jpeg .. Chapter 9.jpeg, Gemini_Generated_Image.jpeg, plus ch1..ch8 / cover).
+       */
+      function matchFilenameToSlot(filename) {
+        const base = filename.replace(/\.[^.]+$/, '').toLowerCase().trim();
+        const compact = base.replace(/[\s_-]+/g, ' ');
+
+        // Specific multi-part or unique names first so substrings never collide
+        if (base.indexOf('cover') !== -1) return 'cover';
+        if (base.indexOf('gemini_generated') !== -1 || base.indexOf('gemini generated') !== -1 || base.indexOf('monster') !== -1 || base.indexOf('ch5_2') !== -1) return 'ch5_2';
+        if (base.indexOf('ch4_1') !== -1) return 'ch4_1';
+        if (base.indexOf('ch4_2') !== -1) return 'ch4_2';
+        if (base.indexOf('ch5_1') !== -1) return 'ch5_1';
+        if (base.indexOf('ch6_1') !== -1) return 'ch6_1';
+        if (base.indexOf('ch6_2') !== -1) return 'ch6_2';
+        if (compact === 'chapter 10' || base === 'ch8' || base.indexOf('ch8') !== -1 || base.indexOf('chapter 10') !== -1) return 'ch8';
+
+        // Exact "Chapter N" mapping matching user's uploaded files
+        const chMatch = compact.match(/(?:^|\b)(?:chapter|ch)\s*(\d+)(?:\b|$)/);
+        if (chMatch) {
+          const n = Number(chMatch[1]);
+          if (n === 1) return 'ch1';
+          if (n === 2) return 'ch2';
+          if (n === 3) return 'ch3';
+          if (n === 4) return 'ch4_1';
+          if (n === 5) return 'ch4_2';
+          if (n === 6) return 'ch5_1';
+          if (n === 7) return 'ch6_1';
+          if (n === 8) return 'ch6_2';
+          if (n === 9) return 'ch7';
+          if (n === 10) return 'ch8';
+        }
+        return null;
+      }
+
+      function renderPhotoManager() {
+        const requiredRows = PHOTO_SLOTS.filter((s) => s.required);
+        const optionalRows = PHOTO_SLOTS.filter((s) => !s.required);
+
+        const buildRow = (slot) => {
+          const url = state.images[slot.key];
+          return (
+            '<div class="photo-row">' +
+              '<div class="photo-thumb">' +
+                (url
+                  ? '<img src="' + url + '" alt="' + escapeHtml(slot.title) + '" />'
+                  : (slot.key === 'cover' || slot.key === 'ch8' ? 'Built-in<br/>SVG' : 'Empty')
+                ) +
+              '</div>' +
+              '<div class="photo-info">' +
+                '<div class="photo-slot-title">' +
+                  '<span>' + escapeHtml(slot.title) + '</span>' +
+                  (url
+                    ? '<span class="slot-tag loaded">Loaded</span>'
+                    : (slot.required ? '<span class="slot-tag">Painting</span>' : '<span class="slot-tag optional">Optional</span>')
+                  ) +
+                '</div>' +
+                '<div class="photo-slot-hint">' + escapeHtml(slot.hint) + '</div>' +
+              '</div>' +
+              '<div class="photo-actions">' +
+                '<button class="ui-btn accent-gold" data-pm-pick="' + slot.key + '">Choose Photo</button>' +
+                (url ? '<button class="ui-btn btn-danger-soft" data-pm-remove="' + slot.key + '">Remove</button>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        };
+
+        dom.photoManagerList.innerHTML =
+          '<div class="photo-section-divider">Book 1 Chapter Paintings (10 Slots)</div>' +
+          requiredRows.map(buildRow).join('') +
+          '<div class="photo-section-divider">Optional Custom Overrides (Built-in Gold SVG Artwork Included)</div>' +
+          optionalRows.map(buildRow).join('');
+
+        dom.photoManagerList.querySelectorAll('[data-pm-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => openSingleFilePicker(btn.dataset.pmPick));
+        });
+
+        dom.photoManagerList.querySelectorAll('[data-pm-remove]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.pmRemove;
+            delete state.images[k];
+            updatePaintingsCounter();
+            renderPhotoManager();
+            renderStaticView();
+            showToast('🗑️', 'Removed custom photo for "' + k + '".');
+          });
+        });
+      }
+
+      function openPhotoModal() {
+        renderPhotoManager();
+        dom.photoModal.classList.add('open');
+      }
+
+      function closePhotoModal() {
+        dom.photoModal.classList.remove('open');
+      }
+
+      function renderThumbGrid() {
+        dom.thumbGridContainer.innerHTML = SPREADS.map((s, idx) => {
+          const imgUrl = s.imgKey ? state.images[s.imgKey] : (idx === 0 ? state.images['cover'] : null);
+          let previewContent = '';
+          if (imgUrl) {
+            previewContent = '<img src="' + imgUrl + '" alt="' + escapeHtml(s.label) + '" />';
+          } else if (idx === 0) {
+            previewContent = '✦ Front Cover<br/>(Gold Line Art)';
+          } else if (idx === SPREADS.length - 1) {
+            previewContent = '✦ Back Cover<br/>(Keepsakes)';
+          } else if (s.useFinaleSvg) {
+            previewContent = '✦ Built-in Finale<br/>Illustration';
+          } else {
+            previewContent = '🎨 ' + escapeHtml(s.sub);
+          }
+
+          return (
+            '<button class="thumb-card ' + (idx === state.spreadIdx ? 'current' : '') + '" data-jump-spread="' + idx + '">' +
+              '<div class="thumb-preview">' + previewContent + '</div>' +
+              '<div class="thumb-label">' + escapeHtml(s.label) + '</div>' +
+              '<div class="thumb-sub">' + escapeHtml(s.sub) + '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        dom.thumbGridContainer.querySelectorAll('[data-jump-spread]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const target = Number(card.dataset.jumpSpread);
+            closeThumbModal();
+            navigateToSpread(target);
+          });
+        });
+      }
+
+      function openThumbModal() {
+        renderThumbGrid();
+        dom.thumbModal.classList.add('open');
+      }
+
+      function closeThumbModal() {
+        dom.thumbModal.classList.remove('open');
+      }
+
+      /* ======================================================================
+         10. STATIC RENDERER & SILKY-SMOOTH 3D PAGE-FLIP ENGINE
+         ====================================================================== */
+      function renderStaticView() {
+        dom.flipLayer.innerHTML = '';
+        dom.bookBody.innerHTML = '';
+        dom.bookBody.classList.remove('closed-front', 'closed-back', 'two-page', 'single-page', 'no-spine');
+
+        if (state.viewMode === 'spread') {
+          const spread = SPREADS[state.spreadIdx];
+          if (spread.singleCentered) {
+            dom.bookBody.classList.add('single-page', spread.closedClass);
+            dom.bookBody.appendChild(buildPageElement(spread.pages[0]));
+          } else {
+            dom.bookBody.classList.add('two-page');
+            dom.bookBody.appendChild(buildPageElement(spread.pages[0], 'left-page'));
+            dom.bookBody.appendChild(buildPageElement(spread.pages[1], 'right-page'));
+          }
+        } else {
+          const pIdx = state.singlePageIdx;
+          dom.bookBody.classList.add('single-page');
+          if (pIdx === 0) dom.bookBody.classList.add('closed-front');
+          if (pIdx === PAGES.length - 1) dom.bookBody.classList.add('closed-back');
+          dom.bookBody.appendChild(buildPageElement(pIdx));
+        }
+
+        updateControlsUI();
+        updateBookScale(false, false);
+      }
+
+      function runQueuedIfAny() {
+        if (!state.queuedAction) return;
+        const fn = state.queuedAction;
+        state.queuedAction = null;
+        fn();
+      }
+
+      function buildFaceNode(pageIdx, sideClass) {
+        if (pageIdx === null || pageIdx === undefined) {
+          return buildEmptySlot(sideClass);
+        }
+        return buildPageElement(pageIdx, sideClass);
+      }
+
+      function flipSpreadTo(targetSpreadIdx) {
+        const clamped = Math.max(0, Math.min(SPREADS.length - 1, targetSpreadIdx));
+        if (clamped === state.spreadIdx) return;
+
+        if (state.isFlipping) {
+          state.queuedAction = () => flipSpreadTo(clamped);
+          return;
+        }
+
+        const oldIdx = state.spreadIdx;
+        const direction = clamped > oldIdx ? 'next' : 'prev';
+        const oldSpread = SPREADS[oldIdx];
+        const newSpread = SPREADS[clamped];
+
+        state.isFlipping = true;
+        SoundFX.play('pageFlip');
+
+        const oldLeft  = oldSpread.singleCentered ? (oldSpread.closedClass === 'closed-back' ? oldSpread.pages[0] : null) : oldSpread.pages[0];
+        const oldRight = oldSpread.singleCentered ? (oldSpread.closedClass === 'closed-front' ? oldSpread.pages[0] : null) : oldSpread.pages[1];
+
+        const newLeft  = newSpread.singleCentered ? (newSpread.closedClass === 'closed-back' ? newSpread.pages[0] : null) : newSpread.pages[0];
+        const newRight = newSpread.singleCentered ? (newSpread.closedClass === 'closed-front' ? newSpread.pages[0] : null) : newSpread.pages[1];
+
+        dom.flipLayer.innerHTML = '';
+        dom.bookBody.innerHTML = '';
+        dom.bookBody.classList.remove('closed-front', 'closed-back', 'single-page', 'no-spine');
+        dom.bookBody.classList.add('two-page');
+        if (oldSpread.singleCentered || newSpread.singleCentered) {
+          dom.bookBody.classList.add('no-spine');
+        }
+        updateBookScale(true, true);
+
+        const leaf = document.createElement('div');
+        const frontFace = document.createElement('div');
+        frontFace.className = 'flip-face front';
+        const frontLight = document.createElement('div');
+        frontLight.className = 'flip-light-overlay';
+
+        const backFace = document.createElement('div');
+        backFace.className = 'flip-face back';
+        const backLight = document.createElement('div');
+        backLight.className = 'flip-light-overlay';
+
+        const underShadow = document.createElement('div');
+
+        if (direction === 'next') {
+          dom.bookBody.appendChild(buildFaceNode(oldLeft, 'left-page'));
+          dom.bookBody.appendChild(buildFaceNode(newRight, 'right-page'));
+
+          leaf.className = 'flip-leaf anchor-right-half';
+          frontFace.appendChild(buildFaceNode(oldRight, 'right-page'));
+          backFace.appendChild(buildFaceNode(newLeft, 'left-page'));
+          underShadow.className = 'under-cast-shadow on-right';
+        } else {
+          dom.bookBody.appendChild(buildFaceNode(newLeft, 'left-page'));
+          dom.bookBody.appendChild(buildFaceNode(oldRight, 'right-page'));
+
+          leaf.className = 'flip-leaf anchor-right-half start-flipped';
+          frontFace.appendChild(buildFaceNode(newRight, 'right-page'));
+          backFace.appendChild(buildFaceNode(oldLeft, 'left-page'));
+          underShadow.className = 'under-cast-shadow on-left';
+        }
+
+        frontFace.appendChild(frontLight);
+        backFace.appendChild(backLight);
+        leaf.appendChild(frontFace);
+        leaf.appendChild(backFace);
+
+        dom.flipLayer.appendChild(underShadow);
+        dom.flipLayer.appendChild(leaf);
+
+        state.spreadIdx = clamped;
+        state.singlePageIdx = newSpread.pages[0];
+        updateControlsUI();
+
+        void leaf.offsetWidth;
+
+        let finished = false;
+        const finishFlip = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(safetyTimer);
+          leaf.removeEventListener('transitionend', onEnd);
+          state.isFlipping = false;
+          renderStaticView();
+          runQueuedIfAny();
+        };
+
+        const onEnd = (e) => {
+          if (e.target === leaf && e.propertyName === 'transform') {
+            finishFlip();
+          }
+        };
+
+        leaf.addEventListener('transitionend', onEnd);
+        const safetyTimer = setTimeout(finishFlip, 700);
+
+        requestAnimationFrame(() => {
+          if (direction === 'next') {
+            leaf.classList.add('flipping-next');
+          } else {
+            leaf.classList.remove('start-flipped');
+            leaf.classList.add('flipping-prev');
+          }
+        });
+      }
+
+      function flipSinglePageTo(targetPageIdx) {
+        const clamped = Math.max(0, Math.min(PAGES.length - 1, targetPageIdx));
+        if (clamped === state.singlePageIdx) return;
+
+        if (state.isFlipping) {
+          state.queuedAction = () => flipSinglePageTo(clamped);
+          return;
+        }
+
+        const oldIdx = state.singlePageIdx;
+        const direction = clamped > oldIdx ? 'next' : 'prev';
+
+        state.isFlipping = true;
+        SoundFX.play('pageFlip');
+
+        dom.flipLayer.innerHTML = '';
+        const leaf = document.createElement('div');
+        const frontFace = document.createElement('div');
+        frontFace.className = 'flip-face front';
+
+        if (direction === 'next') {
+          state.singlePageIdx = clamped;
+          state.spreadIdx = PAGES[clamped].spreadIdx;
+          renderStaticView();
+
+          leaf.className = 'flip-leaf anchor-single';
+          frontFace.appendChild(buildPageElement(oldIdx));
+          leaf.appendChild(frontFace);
+          dom.flipLayer.appendChild(leaf);
+          void leaf.offsetWidth;
+        } else {
+          leaf.className = 'flip-leaf anchor-single single-in-start';
+          frontFace.appendChild(buildPageElement(clamped));
+          leaf.appendChild(frontFace);
+          dom.flipLayer.appendChild(leaf);
+          void leaf.offsetWidth;
+
+          state.singlePageIdx = clamped;
+          state.spreadIdx = PAGES[clamped].spreadIdx;
+          updateControlsUI();
+        }
+
+        let finished = false;
+        const finishFlip = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(safetyTimer);
+          leaf.removeEventListener('transitionend', onEnd);
+          state.isFlipping = false;
+          renderStaticView();
+          runQueuedIfAny();
+        };
+
+        const onEnd = (e) => {
+          if (e.target === leaf && e.propertyName === 'transform') {
+            finishFlip();
+          }
+        };
+
+        leaf.addEventListener('transitionend', onEnd);
+        const safetyTimer = setTimeout(finishFlip, 650);
+
+        requestAnimationFrame(() => {
+          if (direction === 'next') {
+            leaf.classList.add('single-out');
+          } else {
+            leaf.classList.remove('single-in-start');
+            leaf.classList.add('single-in-end');
+          }
+        });
+      }
+
+      function goNext() {
+        if (state.viewMode === 'spread') {
+          flipSpreadTo(state.spreadIdx + 1);
+        } else {
+          flipSinglePageTo(state.singlePageIdx + 1);
+        }
+      }
+
+      function goPrev() {
+        if (state.viewMode === 'spread') {
+          flipSpreadTo(state.spreadIdx - 1);
+        } else {
+          flipSinglePageTo(state.singlePageIdx - 1);
+        }
+      }
+
+      function navigateToSpread(targetSpread) {
+        if (state.viewMode === 'spread') {
+          flipSpreadTo(targetSpread);
+        } else {
+          flipSinglePageTo(SPREADS[targetSpread].pages[0]);
+        }
+      }
+
+      function updateControlsUI() {
+        const isSpread = state.viewMode === 'spread';
+        dom.chapterSelect.value = String(state.spreadIdx);
+
+        if (isSpread) {
+          dom.scrubber.max = String(SPREADS.length - 1);
+          dom.scrubber.value = String(state.spreadIdx);
+          const s = SPREADS[state.spreadIdx];
+          dom.statusLabel.textContent = s.singleCentered ? s.label : (s.sub + ' / 22');
+          const atStart = state.spreadIdx === 0;
+          const atEnd = state.spreadIdx === SPREADS.length - 1;
+          dom.prevBtn.disabled = atStart;
+          dom.sidePrevBtn.disabled = atStart;
+          dom.nextBtn.disabled = atEnd;
+          dom.sideNextBtn.disabled = atEnd;
+        } else {
+          dom.scrubber.max = String(PAGES.length - 1);
+          dom.scrubber.value = String(state.singlePageIdx);
+          const p = PAGES[state.singlePageIdx];
+          if (p.type === 'cover') dom.statusLabel.textContent = 'Front Cover';
+          else if (p.type === 'back') dom.statusLabel.textContent = 'Back Cover';
+          else dom.statusLabel.textContent = 'Page ' + p.pageNum + ' / 22';
+          const atStart = state.singlePageIdx === 0;
+          const atEnd = state.singlePageIdx === PAGES.length - 1;
+          dom.prevBtn.disabled = atStart;
+          dom.sidePrevBtn.disabled = atStart;
+          dom.nextBtn.disabled = atEnd;
+          dom.sideNextBtn.disabled = atEnd;
+        }
+
+        dom.singleViewBtn.classList.toggle('active', !isSpread);
+        dom.spreadViewBtn.classList.toggle('active', isSpread);
+        dom.zoomReadout.textContent = Math.round(state.zoom * 100) + '%';
+      }
+
+      /* ======================================================================
+         11. STANDALONE SHAREABLE BOOK EXPORTER
+         ====================================================================== */
+      function exportShareableBook() {
+        try {
+          const clone = document.documentElement.cloneNode(true);
+          clone.classList.remove('css-fullscreen');
+
+          const clonedBodyTag = clone.querySelector('body');
+          if (clonedBodyTag) {
+            clonedBodyTag.classList.remove('css-fullscreen');
+            // Hides Manage Photos, Batch Auto-Load, Export, and Change Picture buttons in the exported copy
+            clonedBodyTag.classList.add('exported-book');
+          }
+
+          // Close and clean modals & transient overlays
+          clone.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+          const clonedPhotoModal = clone.querySelector('#photoModal');
+          if (clonedPhotoModal && clonedPhotoModal.parentNode) {
+            clonedPhotoModal.parentNode.removeChild(clonedPhotoModal);
+          }
+
+          const clonedToast = clone.querySelector('#storyToast');
+          if (clonedToast) clonedToast.classList.remove('visible');
+          const clonedFlip = clone.querySelector('#flipLayer');
+          if (clonedFlip) clonedFlip.innerHTML = '';
+          const clonedBookBody = clone.querySelector('#bookBody');
+          if (clonedBookBody) clonedBookBody.innerHTML = '';
+
+          // Embed all loaded images safely as base64 Data URIs
+          const imgScript = clone.querySelector('#embedded-images-script');
+          if (imgScript) {
+            const safeJson = JSON.stringify(state.images).replace(/<\/script/gi, '<\\/script');
+            imgScript.textContent = '\n    window.IMAGES = ' + safeJson + ';\n  ';
+          }
+
+          const htmlString = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'Whiskers_and_Witchcraft_I_Shareable.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+          const loadedCount = REQUIRED_KEYS.filter((k) => Boolean(state.images[k])).length;
+          SoundFX.play('magic');
+          showToast('✨', 'Downloaded Whiskers_and_Witchcraft_I_Shareable.html with ' + loadedCount + '/10 paintings embedded!');
+        } catch (_) {
+          showToast('⚠️', 'Could not export the book in this browser context.');
+        }
+      }
+
+      /* ======================================================================
+         12. FULLSCREEN WITH AUTOMATIC CSS FALLBACK
+         ====================================================================== */
+      function syncFullscreenIcons(isFs) {
+        dom.fsExpandIcon.style.display = isFs ? 'none' : '';
+        dom.fsCompressIcon.style.display = isFs ? '' : 'none';
+        dom.fullscreenBtn.classList.toggle('active', isFs);
+        setTimeout(() => updateBookScale(false, false), 80);
+      }
+
+      function toggleFullscreen() {
+        const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+        if (nativeFs) {
+          const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exitFn) {
+            try { exitFn.call(document).catch(() => {}); } catch (_) {}
+          }
+          return;
+        }
+        if (state.cssFullscreen) {
+          state.cssFullscreen = false;
+          document.body.classList.remove('css-fullscreen');
+          syncFullscreenIcons(false);
+          return;
+        }
+
+        const reqFn = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+        if (reqFn) {
+          try {
+            const promise = reqFn.call(document.documentElement);
+            if (promise && typeof promise.catch === 'function') {
+              promise.catch(() => {
+                state.cssFullscreen = true;
+                document.body.classList.add('css-fullscreen');
+                syncFullscreenIcons(true);
+              });
+            }
+          } catch (_) {
+            state.cssFullscreen = true;
+            document.body.classList.add('css-fullscreen');
+            syncFullscreenIcons(true);
+          }
+        } else {
+          state.cssFullscreen = true;
+          document.body.classList.add('css-fullscreen');
+          syncFullscreenIcons(true);
+        }
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = Boolean(document.fullscreenElement || state.cssFullscreen);
+        syncFullscreenIcons(isFs);
+      });
+
+      /* ======================================================================
+         13. EVENT LISTENERS & INITIAL BOOT
+         ====================================================================== */
+      dom.prevBtn.addEventListener('click', goPrev);
+      dom.nextBtn.addEventListener('click', goNext);
+      dom.sidePrevBtn.addEventListener('click', goPrev);
+      dom.sideNextBtn.addEventListener('click', goNext);
+
+      dom.chapterSelect.addEventListener('change', (e) => {
+        navigateToSpread(Number(e.target.value));
+      });
+
+      dom.scrubber.addEventListener('input', (e) => {
+        if (state.isFlipping) return;
+        const val = Number(e.target.value);
+        if (state.viewMode === 'spread') {
+          state.spreadIdx = val;
+          state.singlePageIdx = SPREADS[val].pages[0];
+        } else {
+          state.singlePageIdx = val;
+          state.spreadIdx = PAGES[val].spreadIdx;
+        }
+        renderStaticView();
+      });
+
+      dom.singleViewBtn.addEventListener('click', () => {
+        if (state.viewMode === 'single' || state.isFlipping) return;
+        state.viewMode = 'single';
+        state.singlePageIdx = SPREADS[state.spreadIdx].pages[0];
+        renderStaticView();
+      });
+
+      dom.spreadViewBtn.addEventListener('click', () => {
+        if (state.viewMode === 'spread' || state.isFlipping) return;
+        state.viewMode = 'spread';
+        state.spreadIdx = PAGES[state.singlePageIdx].spreadIdx;
+        renderStaticView();
+      });
+
+      dom.hintsToggleBtn.addEventListener('click', () => {
+        state.hintsOn = !state.hintsOn;
+        document.body.classList.toggle('hints-off', !state.hintsOn);
+        dom.hintsToggleBtn.classList.toggle('active', state.hintsOn);
+        dom.hintsToggleBtn.innerHTML = state.hintsOn ? '<span>✨ Hints On</span>' : '<span>✨ Hints Off</span>';
+      });
+
+      dom.topSoundBtn.addEventListener('click', () => {
+        const next = !SoundFX.isEnabled();
+        SoundFX.setEnabled(next);
+        dom.topSoundBtn.classList.toggle('active', next);
+        dom.topSoundBtn.innerHTML = next ? '<span>🔊 Sound On</span>' : '<span>🔇 Sound Off</span>';
+        if (next) SoundFX.play('squeak');
+      });
+
+      dom.zoomInBtn.addEventListener('click', () => {
+        state.zoom = Math.min(1.5, Math.round((state.zoom + 0.1) * 100) / 100);
+        updateControlsUI();
+        updateBookScale(false, false);
+      });
+
+      dom.zoomOutBtn.addEventListener('click', () => {
+        state.zoom = Math.max(0.7, Math.round((state.zoom - 0.1) * 100) / 100);
+        updateControlsUI();
+        updateBookScale(false, false);
+      });
+
+      dom.zoomReadout.addEventListener('click', () => {
+        state.zoom = 1.0;
+        updateControlsUI();
+        updateBookScale(false, false);
+      });
+
+      dom.fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+      // Photo Manager & Thumbnail Grid Modal controls
+      if (dom.managePhotosBtn) dom.managePhotosBtn.addEventListener('click', openPhotoModal);
+      if (dom.closePhotoModalBtn) dom.closePhotoModalBtn.addEventListener('click', closePhotoModal);
+      if (dom.photoModal) {
+        dom.photoModal.addEventListener('click', (e) => {
+          if (e.target === dom.photoModal) closePhotoModal();
+        });
+      }
+
+      dom.thumbGridBtn.addEventListener('click', openThumbModal);
+      dom.closeThumbModalBtn.addEventListener('click', closeThumbModal);
+      dom.thumbModal.addEventListener('click', (e) => {
+        if (e.target === dom.thumbModal) closeThumbModal();
+      });
+
+      // Batch Auto-Load trigger (available in both top toolbar and Photo Manager modal)
+      const triggerBatchLoad = () => {
+        dom.batchFileInput.value = '';
+        dom.batchFileInput.click();
+      };
+      if (dom.topBatchLoadBtn) dom.topBatchLoadBtn.addEventListener('click', triggerBatchLoad);
+      if (dom.modalBatchLoadBtn) dom.modalBatchLoadBtn.addEventListener('click', triggerBatchLoad);
+
+      dom.batchFileInput.addEventListener('change', (e) => {
+        const files = Array.from((e.target && e.target.files) || []);
+        if (!files.length) return;
+
+        const assignments = [];
+        const unmatched = [];
+        const usedKeys = new Set();
+
+        files.forEach((file) => {
+          const matchedKey = matchFilenameToSlot(file.name);
+          if (matchedKey && !usedKeys.has(matchedKey)) {
+            usedKeys.add(matchedKey);
+            assignments.push({ file, key: matchedKey });
+          } else {
+            unmatched.push(file);
+          }
+        });
+
+        // Fill any remaining empty required slots sequentially if filenames were custom
+        if (unmatched.length > 0) {
+          const openSlots = REQUIRED_KEYS.filter((k) => !usedKeys.has(k) && !state.images[k]);
+          unmatched.forEach((file, i) => {
+            if (openSlots[i]) {
+              assignments.push({ file, key: openSlots[i] });
+            }
+          });
+        }
+
+        if (assignments.length === 0) {
+          showToast('ℹ️', 'No matching filenames found. Use Manage Photos to assign any file to any chapter!');
+          return;
+        }
+
+        let pending = assignments.length;
+        assignments.forEach((item) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.images[item.key] = ev.target.result;
+            pending--;
+            if (pending === 0) {
+              updatePaintingsCounter();
+              if (dom.photoModal && dom.photoModal.classList.contains('open')) {
+                renderPhotoManager();
+              }
+              renderStaticView();
+              SoundFX.play('magic');
+              showToast('⚡', 'Auto-loaded ' + assignments.length + ' painting' + (assignments.length === 1 ? '' : 's') + ' into Book 1!');
+            }
+          };
+          reader.readAsDataURL(item.file);
+        });
+      });
+
+      dom.singleFileInput.addEventListener('change', (e) => {
+        const file = e.target && e.target.files && e.target.files[0];
+        if (file && state.pendingSingleSlotKey) {
+          readImageFileIntoSlot(file, state.pendingSingleSlotKey, true);
+        }
+        state.pendingSingleSlotKey = null;
+      });
+
+      if (dom.exportBookBtn) {
+        dom.exportBookBtn.addEventListener('click', exportShareableBook);
+      }
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (dom.photoModal && dom.photoModal.classList.contains('open')) { closePhotoModal(); return; }
+          if (dom.thumbModal && dom.thumbModal.classList.contains('open')) { closeThumbModal(); return; }
+          if (state.cssFullscreen) {
+            state.cssFullscreen = false;
+            document.body.classList.remove('css-fullscreen');
+            syncFullscreenIcons(false);
+            return;
+          }
+        }
+        if ((dom.photoModal && dom.photoModal.classList.contains('open')) ||
+            (dom.thumbModal && dom.thumbModal.classList.contains('open'))) {
+          return;
+        }
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          goNext();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goPrev();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        }
+      });
+
+      // Touch swipe navigation on the stage
+      let touchStartX = null;
+      dom.stage.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+        }
+      }, { passive: true });
+      dom.stage.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 55) {
+          if (dx < 0) goNext();
+          else goPrev();
+        }
+      }, { passive: true });
+
+      // Strict fixed-proportion scaling on resize
+      if (typeof window.ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => {
+          if (!state.isFlipping) updateBookScale(false, true);
+        });
+        ro.observe(dom.stage);
+      }
+      window.addEventListener('resize', () => {
+        if (!state.isFlipping) updateBookScale(false, true);
+      });
+
+      updatePaintingsCounter();
+      renderStaticView();
+    });
+  </script>
+
+</body></html>

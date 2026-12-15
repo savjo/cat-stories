@@ -1,0 +1,50 @@
+name: Import new stories
+
+# Upload a story .html into incoming/ (GitHub: Add file > Upload files).
+# This workflow cleans it, moves images out, adds it to the shelf, and commits.
+on:
+  push:
+    paths:
+      - "incoming/**.html"
+      - "incoming/**.htm"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-stories
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Import stories from incoming/
+        run: |
+          shopt -s nullglob nocaseglob
+          files=(incoming/*.html incoming/*.htm)
+          if [ ${#files[@]} -eq 0 ]; then echo "Nothing to import"; exit 0; fi
+          for f in "${files[@]}"; do
+            python tools/import_story.py "$f"
+            git rm -q --cached "$f" 2>/dev/null || true
+            rm -f "$f"
+          done
+
+      - name: Commit
+        run: |
+          git config user.name "story-importer[bot]"
+          git config user.email "story-importer@users.noreply.github.com"
+          git add -A stories incoming
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Add story to the library"
+          git push

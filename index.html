@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cat Story Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0b101c;
+    --night-2: #111726;
+    --night-3: #1a243d;
+    --gold: #e4c170;
+    --gold-bright: #f7dfa0;
+    --gold-dim: rgba(228, 193, 112, 0.35);
+    --parchment: #fbf7ef;
+    --ink-soft: #c9c3b6;
+    --muted: #a3aaba;
+    --line: rgba(255, 255, 255, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; background: var(--night); }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(228, 193, 112, 0.10), transparent 70%),
+      radial-gradient(circle at 50% 40%, #151b2b 0%, var(--night) 70%);
+    background-attachment: fixed;
+    color: var(--parchment);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero { padding: 64px 0 28px; text-align: center; }
+  .eyebrow {
+    font-family: 'Cinzel', serif; letter-spacing: 0.32em; font-size: 12px;
+    color: var(--gold); text-transform: uppercase;
+  }
+  h1 {
+    font-family: 'Cinzel', serif; font-weight: 700;
+    font-size: clamp(32px, 5vw, 54px); line-height: 1.1; margin: 14px 0 12px;
+    color: var(--gold-bright);
+  }
+  .tagline {
+    font-family: 'Crimson Text', serif; font-style: italic;
+    font-size: 20px; color: var(--ink-soft);
+  }
+  .rule {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    margin: 26px auto 0; color: var(--gold); max-width: 360px;
+  }
+  .rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim), transparent); }
+
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: 36px 0 8px;
+  }
+  .count { color: var(--muted); font-size: 13px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 500 13px 'Inter', sans-serif; color: var(--parchment);
+    background: #1a1e2a; border: 1px solid rgba(255,255,255,0.14);
+    padding: 9px 14px; border-radius: 10px; cursor: pointer; text-decoration: none;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .btn:hover { background: #242938; border-color: rgba(247,223,160,0.5); }
+  .btn:active { transform: scale(.98); }
+  .btn.gold { background: linear-gradient(135deg, #2a3766, #182243); border-color: rgba(228,193,112,0.55); color: #fdf6e3; }
+  .btn.gold:hover { border-color: var(--gold-bright); }
+  .btn.ghost { background: transparent; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+  section.series { margin-top: 40px; }
+  .series-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
+  .series-head h2 { font-family: 'Cinzel', serif; font-weight: 600; font-size: 20px; color: var(--gold-bright); letter-spacing: .04em; }
+  .series-head span { color: var(--muted); font-size: 13px; }
+  .series-head::after { content: ""; flex: 1; height: 1px; background: var(--line); align-self: center; }
+
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px; }
+
+  .book {
+    position: relative; display: flex; flex-direction: column;
+    text-decoration: none; color: inherit;
+    background: linear-gradient(180deg, var(--night-3), var(--night-2));
+    border: 1px solid var(--gold-dim); border-radius: 6px 14px 14px 6px;
+    overflow: hidden;
+    box-shadow: -6px 0 0 -2px #0a0e18 inset, 0 18px 40px -18px rgba(0,0,0,.8);
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s;
+  }
+  .book::before { /* spine */
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; z-index: 2;
+    background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(255,255,255,.06) 70%, transparent);
+  }
+  .book:hover, .book:focus-visible {
+    transform: translateY(-6px) rotate(-.4deg);
+    border-color: rgba(247,223,160,.75);
+    box-shadow: -6px 0 0 -2px #0a0e18 inset, 0 28px 50px -20px rgba(0,0,0,.9);
+    outline: none;
+  }
+  .cover {
+    position: relative; aspect-ratio: 4 / 3.4; overflow: hidden; background: var(--night);
+  }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+  .book:hover .cover img { transform: scale(1.04); }
+  .cover::after {
+    content: ""; position: absolute; inset: 10px 10px 10px 18px;
+    border: 1px solid rgba(247,223,160,.55); border-radius: 4px; pointer-events: none;
+  }
+  .badge {
+    position: absolute; top: 18px; right: 18px; z-index: 1;
+    font: 700 11px 'Cinzel', serif; letter-spacing: .14em;
+    color: var(--night); background: var(--gold-bright);
+    padding: 4px 9px; border-radius: 999px;
+  }
+  .meta { padding: 16px 18px 18px 24px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .meta h3 { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--gold-bright); }
+  .meta .sub { font-family: 'Crimson Text', serif; font-style: italic; font-size: 16px; color: var(--ink-soft); line-height: 1.3; }
+  .meta .blurb { font-family: 'Crimson Text', serif; font-size: 15px; color: #a9a497; line-height: 1.4; margin-top: 4px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta .foot { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+  .meta .read { color: var(--gold); font-weight: 600; }
+
+  .local .book { border-style: dashed; }
+  .remove {
+    position: absolute; top: 14px; left: 20px; z-index: 3;
+    width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
+    background: rgba(10,12,20,.8); color: #fff; cursor: pointer; font-size: 14px; line-height: 1;
+  }
+  .remove:hover { background: #7c1d26; }
+  .note { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 14px; max-width: 70ch; }
+
+  .empty { color: var(--muted); font-style: italic; padding: 24px 0; }
+
+  footer { margin: 72px 0 40px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.6; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  footer code { background: #161a25; padding: 1px 6px; border-radius: 5px; color: var(--ink-soft); }
+
+  .drop {
+    position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
+    background: rgba(8,10,16,.85); border: 3px dashed var(--gold); color: var(--gold-bright);
+    font: 600 22px 'Cinzel', serif;
+  }
+  body.dragging .drop { display: flex; }
+
+  @media (prefers-reduced-motion: reduce) { .book, .cover img { transition: none; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">Jack · Mocha · Loki</div>
+      <h1 id="libTitle">The Cat Story Library</h1>
+      <p class="tagline">Picture books of three cats and the trouble they find.</p>
+      <div class="rule">✦</div>
+    </header>
+
+    <div class="toolbar">
+      <span class="count" id="count">Loading the shelf…</span>
+      <div>
+        <button class="btn" id="openFileBtn" title="Read a story HTML file from this device">＋ Open a story file</button>
+        <input type="file" id="fileInput" accept=".html,.htm,text/html" multiple hidden>
+      </div>
+    </div>
+
+    <main id="shelves"></main>
+
+    <section class="series local" id="localSection" hidden>
+      <div class="series-head"><h2>On this device</h2><span id="localCount"></span></div>
+      <p class="note">These were opened from files and are saved in this browser only. To add one to the library for everyone, upload the file to the <code>incoming/</code> folder of the repo.</p>
+      <div class="shelf" id="localShelf"></div>
+    </section>
+
+    <footer>
+      <span>Made with love for Jack, Mocha &amp; Loki.</span>
+      <span>New story? Upload its HTML to <code>incoming/</code> on GitHub and it lands on the shelf.</span>
+    </footer>
+  </div>
+
+  <div class="drop">Drop a story HTML to read it</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- Library shelf from stories/stories.json ---------- */
+  function bookCard(s) {
+    const img = s.thumb ? `<img src="${esc(s.thumb)}" alt="" loading="lazy">` : '';
+    const pics = s.illustrations ? `${s.illustrations} illustrations` : '';
+    return `
+      <a class="book" href="${esc(s.path)}" title="Read ${esc(s.title)}">
+        <div class="cover">${img}${s.book ? `<span class="badge">BOOK ${esc(s.book)}</span>` : ''}</div>
+        <div class="meta">
+          <h3>${esc(s.title)}</h3>
+          ${s.subtitle ? `<div class="sub">${esc(s.subtitle)}</div>` : ''}
+          ${s.blurb ? `<p class="blurb">${esc(s.blurb)}</p>` : ''}
+          <div class="foot"><span>${esc(pics)}</span><span class="read">Read →</span></div>
+        </div>
+      </a>`;
+  }
+
+  async function loadLibrary() {
+    const shelves = $('shelves');
+    try {
+      const res = await fetch('stories/stories.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      if (data.library) { $('libTitle').textContent = data.library; document.title = data.library; }
+      const stories = (data.stories || []).filter((s) => !s.hidden);
+      $('count').textContent = `${stories.length} ${stories.length === 1 ? 'book' : 'books'} on the shelf`;
+
+      const groups = new Map();
+      for (const s of stories) {
+        const key = s.series || 'Stories';
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(s);
+      }
+      shelves.innerHTML = [...groups].map(([name, list]) => `
+        <section class="series">
+          <div class="series-head"><h2>${esc(name)}</h2><span>${list.length} ${list.length === 1 ? 'book' : 'books'}</span></div>
+          <div class="shelf">${list.map(bookCard).join('')}</div>
+        </section>`).join('') || '<p class="empty">No stories yet.</p>';
+    } catch (err) {
+      $('count').textContent = '';
+      shelves.innerHTML = `<p class="empty">Couldn't load the shelf. If you opened this file straight from disk, serve the folder instead (GitHub Pages, or <code>python -m http.server</code>).</p>`;
+    }
+  }
+
+  /* ---------- Stories opened from files (kept in this browser via IndexedDB) ---------- */
+  const DB_NAME = 'cat-story-library', STORE = 'local-stories';
+  let dbp = null;
+  function db() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('no idb'));
+    dbp = dbp || new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return dbp;
+  }
+  async function tx(mode, fn) {
+    const d = await db();
+    return new Promise((resolve, reject) => {
+      const t = d.transaction(STORE, mode);
+      const r = fn(t.objectStore(STORE));
+      t.oncomplete = () => resolve(r && r.result);
+      t.onerror = () => reject(t.error);
+    });
+  }
+
+  function parseStory(text, filename) {
+    // Remove scripts the Gemini canvas exporter injects; they only work inside gemini.google.com
+    const clean = text.replace(/<script\b[^>]*data-bard-client-injected[^>]*>[\s\S]*?<\/script>\s*/gi, '');
+    const doc = new DOMParser().parseFromString(clean, 'text/html');
+    const raw = (doc.querySelector('title')?.textContent || filename.replace(/\.html?$/i, '').replace(/[_-]+/g, ' ')).trim();
+    const [title, ...rest] = raw.split(':');
+    const m = clean.match(/data:image\/(?:jpe?g|png|webp);base64,[A-Za-z0-9+/=]+/);
+    return { title: title.trim(), subtitle: rest.join(':').trim(), html: clean, cover: m ? m[0] : null };
+  }
+
+  async function shrinkCover(dataUri) {
+    if (!dataUri) return null;
+    try {
+      const img = new Image();
+      img.src = dataUri;
+      await img.decode();
+      const scale = Math.min(1, 640 / img.naturalWidth);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.8);
+    } catch { return null; }
+  }
+
+  function openHtml(html) {
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    window.open(url, '_blank', 'noopener');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  async function addFiles(files) {
+    for (const file of files) {
+      if (!/\.html?$/i.test(file.name) && file.type !== 'text/html') continue;
+      const story = parseStory(await file.text(), file.name);
+      const rec = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, file: file.name,
+        title: story.title, subtitle: story.subtitle, html: story.html, thumb: await shrinkCover(story.cover), added: Date.now() };
+      try { await tx('readwrite', (s) => s.put(rec)); } catch { /* private mode: read only */ }
+      if (files.length === 1) openHtml(rec.html);
+    }
+    renderLocal();
+  }
+
+  async function renderLocal() {
+    let list = [];
+    try { list = (await tx('readonly', (s) => s.getAll())) || []; } catch { /* no storage */ }
+    $('localSection').hidden = list.length === 0;
+    $('localCount').textContent = `${list.length} ${list.length === 1 ? 'file' : 'files'}`;
+    list.sort((a, b) => a.added - b.added);
+    $('localShelf').innerHTML = list.map((s) => `
+      <div class="book" role="link" tabindex="0" data-id="${esc(s.id)}" title="Read ${esc(s.title)}">
+        <button class="remove" data-remove="${esc(s.id)}" title="Remove from this device" aria-label="Remove">✕</button>
+        <div class="cover">${s.thumb ? `<img src="${s.thumb}" alt="">` : ''}</div>
+        <div class="meta">
+          <h3>${esc(s.title)}</h3>
+          ${s.subtitle ? `<div class="sub">${esc(s.subtitle)}</div>` : ''}
+          <div class="foot"><span>${esc(s.file)}</span><span class="read">Read →</span></div>
+        </div>
+      </div>`).join('');
+  }
+
+  $('localShelf').addEventListener('click', async (e) => {
+    const rm = e.target.closest('[data-remove]');
+    if (rm) {
+      e.stopPropagation();
+      if (!confirm('Remove this story from this device? The original file is not touched.')) return;
+      await tx('readwrite', (s) => s.delete(rm.dataset.remove));
+      return renderLocal();
+    }
+    const card = e.target.closest('[data-id]');
+    if (card) {
+      const rec = await tx('readonly', (s) => s.get(card.dataset.id));
+      if (rec) openHtml(rec.html);
+    }
+  });
+  $('localShelf').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.id) e.target.click(); });
+
+  $('openFileBtn').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', (e) => { addFiles([...e.target.files]); e.target.value = ''; });
+
+  let dragDepth = 0;
+  addEventListener('dragenter', (e) => { if (e.dataTransfer?.types?.includes('Files')) { dragDepth++; document.body.classList.add('dragging'); } });
+  addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+  addEventListener('dragover', (e) => e.preventDefault());
+  addEventListener('drop', (e) => { e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging'); addFiles([...e.dataTransfer.files]); });
+
+  loadLibrary();
+  renderLocal();
+})();
+</script>
+</body>
+</html>

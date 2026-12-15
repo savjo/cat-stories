@@ -1,0 +1,53 @@
+{
+  "library": "The Cat Story Library",
+  "stories": [
+    {
+      "slug": "whiskers-and-witchcraft-1",
+      "title": "Whiskers & Witchcraft",
+      "subtitle": "Jack, Mocha, and Loki's Accidental Hogwarts Adventure",
+      "path": "stories/whiskers-and-witchcraft-1/",
+      "thumb": "stories/whiskers-and-witchcraft-1/thumb.jpg",
+      "illustrations": 11,
+      "updated": "2026-12-14",
+      "added": "2026-12-14",
+      "series": "Whiskers & Witchcraft",
+      "blurb": "A barn owl swoops past the front door as Loki leans in to inspect a glowing green Hogwarts parcel.",
+      "book": 1,
+      "print": {
+        "status": "planned"
+      }
+    },
+    {
+      "slug": "whiskers-and-witchcraft-2",
+      "title": "Whiskers & Witchcraft II",
+      "subtitle": "The Secret Horcrux Hunters",
+      "path": "stories/whiskers-and-witchcraft-2/",
+      "thumb": "stories/whiskers-and-witchcraft-2/thumb.jpg",
+      "illustrations": 16,
+      "updated": "2026-12-14",
+      "added": "2026-12-14",
+      "series": "Whiskers & Witchcraft",
+      "blurb": "Loki purrs loudly in Moaning Myrtle's Bathroom while eyeing a shimmering silk bookmark string.",
+      "book": 2,
+      "print": {
+        "status": "planned"
+      }
+    },
+    {
+      "slug": "whiskers-of-lumiere",
+      "title": "Whiskers of Lumière",
+      "subtitle": "Expedition 33",
+      "path": "stories/whiskers-of-lumiere/",
+      "thumb": "stories/whiskers-of-lumiere/thumb.jpg",
+      "illustrations": 20,
+      "updated": "2026-12-14",
+      "added": "2026-12-14",
+      "series": "Whiskers of Lumière",
+      "blurb": "At the lantern-lit harbor of Lumière, Loki chases a golden Chroma ribbon straight onto the Expedition 33 ship.",
+      "book": 3,
+      "print": {
+        "status": "planned"
+      }
+    }
+  ]
+}
