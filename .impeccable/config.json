@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-15T05:12:55.627Z",
+        "reason": "Matches the UI font the book readers already use"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-15T05:12:55.635Z",
+        "reason": "Book spine shading on cover cards, intentional"
+      }
+    ]
+  }
+}
